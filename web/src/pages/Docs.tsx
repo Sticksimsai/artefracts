@@ -72,10 +72,10 @@ export default function Docs() {
       </p>
       <p>
         Before any box was sold we generated 32 random bytes and hashed them a hundred thousand
-        times, each hash feeding the next, then published the last value on-chain. Seeds are
-        revealed in reverse: every one we reveal hashes to the value published before it, and the
-        program refuses any seed that does not. Your browser contributes a seed of its own, which
-        we cannot know in advance. Neither side controls the result.
+        times, each hash feeding the next, then published the last value on-chain in a memo.
+        Seeds are revealed in reverse: every one we reveal hashes to the value published before
+        it, and anyone can check that. Your browser contributes a seed of its own, carried in the
+        memo of your payment, which we cannot know in advance. Neither side controls the result.
       </p>
       <p>
         <Link to="/verify" className="brass">
@@ -89,15 +89,15 @@ export default function Docs() {
         If we fail
       </h2>
       <p>
-        Opening a box and settling it are two transactions, by necessity — a single transaction
-        would require the seed to be known at open time, which destroys the guarantee. Your payment
-        sits in escrow in between.
+        Opening a box is a plain USDC transfer; the draw happens a moment later, once your payment
+        is confirmed. If a draw cannot be settled within ten minutes — the class you rolled is
+        empty, or our settler is down — your payment is sent back to the wallet that paid,
+        automatically.
       </p>
       <p>
-        Ten minutes after opening, you can reclaim it yourself by calling{' '}
-        <span className="mono">refund_unsettled</span>. That path is signed by you and only you. It
-        does not need us to be awake, solvent, or willing. It is the single most important line in
-        the program, and everything else about trusting us follows from it existing.
+        To be plain about what that is: it is our system sending the refund, not a contract you
+        can call yourself. Your payment and its memo are on-chain, so there is always a public
+        record of what you paid and when.
       </p>
 
       <h2 className="subhead" style={{ marginTop: 'var(--s-5)' }}>
@@ -110,8 +110,7 @@ export default function Docs() {
         dispatch.
       </p>
       <p>
-        Claiming locks the certificate permanently. It can never be sold to the desk or transferred
-        again. Provenance only means something if it cannot fork into one person holding the record
+        Claiming locks the certificate permanently. It can never be sold to the desk again. Provenance only means something if it cannot fork into one person holding the record
         and another holding the card.
       </p>
 

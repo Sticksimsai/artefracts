@@ -15,7 +15,7 @@ export const sql = postgres(url, {
   max: Number(process.env.PG_POOL_MAX ?? 4),
   idle_timeout: 20,
   connect_timeout: 10,
-  ssl: url.includes('localhost') ? false : 'require',
+  ssl: url.includes('localhost') ? false : 'prefer',
 });
 
 export const db = drizzle(sql, { schema });

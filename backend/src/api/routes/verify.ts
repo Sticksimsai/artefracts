@@ -1,10 +1,8 @@
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 
-import { decodeDraw, decodeMachine, DrawStatus } from '../../chain/accounts.js';
-import { fetchAccount, pdas } from '../../chain/solana.js';
 import { db } from '../../db/client.js';
-import { artworks, draws } from '../../db/schema.js';
+import { artworks, draws, machines, poolEntries, seedChains } from '../../db/schema.js';
 import { deriveEntropy, fromHex, pickTier, toHex, verifyReveal } from '../../services/outcome.js';
 import { TIER_NAMES } from './public.js';
 
@@ -12,169 +10,137 @@ const MACHINE_ID = Number(process.env.MACHINE_ID ?? 1);
 
 export async function registerVerifyRoutes(app: FastifyInstance): Promise<void> {
   /**
-   * The fairness record for a settled draw.
-   *
-   * Every input needed to reproduce the result, published the moment the draw
-   * settles rather than on request. The draw account is never closed on
-   * settlement — about 0.0019 SOL of rent per draw — precisely so this stays
-   * answerable from the chain forever, without us.
+   * The fairness record for a draw: every input needed to reproduce the
+   * result, published the moment it settles rather than on request.
    */
   app.get('/verify/:drawId', async (req) => {
     const drawId = Number((req.params as { drawId: string }).drawId);
+    if (!Number.isInteger(drawId) || drawId < 1) {
+      throw Object.assign(new Error('draw id must be a positive integer'), { statusCode: 400 });
+    }
+    const [d] = await db.select().from(draws).where(eq(draws.drawId, drawId));
+    if (!d) throw Object.assign(new Error('no such draw'), { statusCode: 404 });
 
-    const [drawPda] = pdas.draw(MACHINE_ID, BigInt(drawId));
-    const onChain = await fetchAccount(drawPda, decodeDraw);
-    if (!onChain) throw Object.assign(new Error('no such draw'), { statusCode: 404 });
-
-    if (onChain.status !== DrawStatus.Settled) {
+    if (d.status !== 'settled' || !d.serverSeed || !d.priorCommitment) {
       return {
         drawId,
-        status: DrawStatus[onChain.status],
-        clientSeed: toHex(onChain.clientSeed),
-        priorCommitment: toHex(onChain.priorCommitment),
-        openedAt: new Date(Number(onChain.openedAt) * 1000).toISOString(),
+        status: d.status,
+        clientSeed: d.clientSeed,
+        paySig: d.paySig,
+        refundSig: d.refundSig,
+        openedAt: d.openedAt.toISOString(),
         note:
-          'Not settled yet, so the seed is still secret. Ten minutes after opening you can ' +
-          'reclaim your payment yourself by calling refund_unsettled — it does not need us.',
+          d.status === 'refunded'
+            ? 'This draw did not settle and the payment was sent back.'
+            : 'Not settled yet, so the seed is still secret. A draw that cannot settle within ten minutes is refunded automatically.',
       };
     }
 
-    const [machinePda] = pdas.machine(MACHINE_ID);
-    const machine = await fetchAccount(machinePda, decodeMachine);
-
-    const serverSeed = Uint8Array.from(onChain.serverSeed);
-    const clientSeed = Uint8Array.from(onChain.clientSeed);
-    const commitment = Uint8Array.from(onChain.priorCommitment);
+    const [machine] = await db.select().from(machines).where(eq(machines.machineId, d.machineId));
+    const [chain] = await db.select().from(seedChains).where(eq(seedChains.machineId, d.machineId));
+    const serverSeed = fromHex(d.serverSeed);
+    const commitment = fromHex(d.priorCommitment);
 
     const sealValid = verifyReveal(serverSeed, commitment);
-    const entropy = deriveEntropy(serverSeed, clientSeed, BigInt(drawId));
-    const recomputedTier = machine ? pickTier(entropy, machine.oddsPpm) : null;
+    const entropy = deriveEntropy(serverSeed, fromHex(d.clientSeed), BigInt(drawId));
+    const recomputedTier = pickTier(entropy, machine.oddsPpm);
 
-    const [art] = await db
-      .select({ workId: artworks.workId, title: artworks.title })
-      .from(artworks)
-      .where(eq(artworks.artworkId, onChain.wonArtwork));
+    const [art] = d.wonArtworkId
+      ? await db
+          .select({ workId: artworks.workId, title: artworks.title, slabUrl: artworks.slabUrl })
+          .from(artworks)
+          .where(eq(artworks.artworkId, d.wonArtworkId))
+      : [];
 
     return {
       drawId,
       status: 'settled',
       inputs: {
-        serverSeed: toHex(serverSeed),
-        clientSeed: toHex(clientSeed),
-        priorCommitment: toHex(commitment),
+        serverSeed: d.serverSeed,
+        clientSeed: d.clientSeed,
+        priorCommitment: d.priorCommitment,
         drawId,
       },
       derivation: {
         entropy: toHex(entropy),
         formula: 'keccak256(serverSeed || clientSeed || bigEndianUint64(drawId))',
         tierFrom: 'first 4 bytes, big-endian, modulo 1,000,000, against the published ladder',
-        workFrom: 'bytes 4..12, big-endian, weighted across works with shares remaining',
+        workFrom: 'bytes 4..12, big-endian, weighted across works with shares remaining, in artwork-id order',
       },
       result: {
-        tier: onChain.wonTier,
-        tierName: TIER_NAMES[onChain.wonTier],
-        artworkId: onChain.wonArtwork,
+        tier: d.wonTier,
+        tierName: d.wonTier != null ? TIER_NAMES[d.wonTier] : null,
+        artworkId: d.wonArtworkId,
         workId: art?.workId ?? null,
         title: art?.title ?? null,
-        serial: onChain.serial,
+        slabUrl: art?.slabUrl ?? null,
+        serial: d.serial,
+        certId: d.certId,
       },
       checks: {
         sealValid,
-        tierMatches: recomputedTier === onChain.wonTier,
+        tierMatches: recomputedTier === d.wonTier,
         note: sealValid
-          ? 'keccak256(serverSeed) equals the commitment published before this draw was opened.'
+          ? 'keccak256(serverSeed) equals the commitment that stood before this draw.'
           : 'SEAL MISMATCH — this should be impossible. Please tell us.',
       },
-      verifyYourself: {
-        account: drawPda.toBase58(),
+      onChain: {
+        // Your payment, with your seed in its memo — proof of what you contributed and when.
+        paySig: d.paySig,
+        // The memo transaction that published the chain's original commitment.
+        commitSig: chain?.committedSig ?? null,
+        rootCommitment: chain?.rootCommitment ?? null,
         how:
-          'Read the draw account from any Solana RPC and run the formula above. You do not ' +
-          'need this endpoint, our server, or our website — only the chain.',
-        snippet: '/verify/snippet.js',
+          'Your seed is in the memo of your payment. The original commitment is in the memo of the ' +
+          'commit transaction. Every revealed seed since (GET /verify/chain) hashes to the one ' +
+          'before it, back to that commitment.',
       },
     };
   });
 
   /**
-   * A standalone verifier, served as plain JavaScript.
-   *
-   * Publishing this as a copy-pasteable snippet is the point: a collector
-   * should be able to check their own draw without trusting anything of ours.
+   * Every seed revealed so far, newest first. Each hashes to the commitment
+   * the draw before it left behind, all the way back to the commitment that
+   * was published on-chain before the first box.
    */
-  app.get('/verify/snippet.js', async (_req, reply) => {
-    reply.type('application/javascript');
-    return `// Artefracts — verify a draw yourself.
-// Needs one dependency: npm i @noble/hashes
-import { keccak_256 } from '@noble/hashes/sha3';
-
-const hex = (s) => Uint8Array.from(Buffer.from(s.replace(/^0x/, ''), 'hex'));
-
-export function verify({ serverSeed, clientSeed, priorCommitment, drawId, oddsPpm }) {
-  const seed = hex(serverSeed);
-
-  // 1. The seal. keccak(serverSeed) must equal the commitment that was
-  //    published before your box was opened. If this fails, nothing else
-  //    matters — the seed was substituted.
-  const seal = Buffer.from(keccak_256(seed)).toString('hex');
-  const sealValid = seal === priorCommitment.replace(/^0x/, '');
-
-  // 2. The outcome.
-  const id = new Uint8Array(8);
-  new DataView(id.buffer).setBigUint64(0, BigInt(drawId), false);
-  const input = new Uint8Array(72);
-  input.set(seed, 0);
-  input.set(hex(clientSeed), 32);
-  input.set(id, 64);
-  const entropy = keccak_256(input);
-
-  const roll = new DataView(entropy.buffer, 0, 4).getUint32(0, false) % 1000000;
-  let acc = 0, tier = null;
-  for (let t = 0; t < oddsPpm.length; t++) {
-    acc += oddsPpm[t];
-    if (roll < acc) { tier = t; break; }
-  }
-
-  return { sealValid, roll, tier };
-}
-`;
+  app.get('/verify/chain', async () => {
+    const [chain] = await db.select().from(seedChains).where(eq(seedChains.machineId, MACHINE_ID));
+    const rows = await db
+      .select({
+        drawId: draws.drawId,
+        seedIndex: draws.seedIndex,
+        serverSeed: draws.serverSeed,
+        priorCommitment: draws.priorCommitment,
+      })
+      .from(draws)
+      .where(eq(draws.status, 'settled'))
+      .orderBy(asc(draws.drawId));
+    return {
+      rootCommitment: chain?.rootCommitment ?? null,
+      commitSig: chain?.committedSig ?? null,
+      currentCommitment: chain?.commitment ?? null,
+      reveals: rows,
+    };
   });
 
-  /** Unsettled draws past the deadline, so anyone can see what is owed. */
+  /** The pool as it stands, in the order the weighted pick walks it. */
+  app.get('/verify/pool/:tier', async (req) => {
+    const tier = Number((req.params as { tier: string }).tier);
+    return db
+      .select({ artworkId: poolEntries.artworkId, weight: poolEntries.weight, remaining: poolEntries.remaining })
+      .from(poolEntries)
+      .where(eq(poolEntries.tier, tier))
+      .orderBy(asc(poolEntries.artworkId));
+  });
+
+  /** Draws that are waiting or were refunded, so anyone can see what is owed. */
   app.get('/verify/stuck', async () => {
     const rows = await db.select().from(draws).where(eq(draws.status, 'pending'));
     const now = Date.now();
-    return rows.map((r) => {
-      const age = Math.floor((now - r.openedAt.getTime()) / 1000);
-      return {
-        drawId: r.drawId,
-        ageSeconds: age,
-        refundable: age >= 600,
-        holder: `${r.user.slice(0, 4)}…${r.user.slice(-4)}`,
-        action: age >= 600 ? 'call refund_unsettled — no permission from us required' : 'settling',
-      };
-    });
-  });
-
-  /** Sanity: does the published ladder sum to a million? */
-  app.get('/verify/odds', async () => {
-    const [machinePda] = pdas.machine(MACHINE_ID);
-    const machine = await fetchAccount(machinePda, decodeMachine);
-    if (!machine) throw Object.assign(new Error('machine not configured'), { statusCode: 503 });
-    const sum = machine.oddsPpm.reduce((a, b) => a + b, 0);
-    return {
-      oddsPpm: machine.oddsPpm,
-      sum,
-      valid: sum === 1_000_000,
-      labels: machine.oddsPpm.map((ppm, i) => ({
-        tier: i,
-        name: TIER_NAMES[i] || null,
-        ppm,
-        pct: (ppm / 10_000).toFixed(4) + '%',
-        oneIn: ppm > 0 ? Math.round(1_000_000 / ppm) : null,
-      })),
-      note: 'The program rejects any configuration that does not sum to exactly 1,000,000.',
-    };
+    return rows.map((r) => ({
+      drawId: r.drawId,
+      ageSeconds: Math.floor((now - r.openedAt.getTime()) / 1000),
+      holder: `${r.user.slice(0, 4)}…${r.user.slice(-4)}`,
+    }));
   });
 }
-
-export { fromHex };

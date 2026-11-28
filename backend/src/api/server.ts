@@ -1,8 +1,10 @@
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
+import { ZodError } from 'zod';
 
 import { closeDb } from '../db/client.js';
+import { registerBoxRoutes } from './routes/boxes.js';
 import { registerCertificateRoutes } from './routes/certificates.js';
 import { registerDeskRoutes } from './routes/desk.js';
 import { registerPublicRoutes } from './routes/public.js';
@@ -76,12 +78,18 @@ app.get('/health', async () => ({
 }));
 
 await registerPublicRoutes(app);
+await registerBoxRoutes(app);
 await registerCertificateRoutes(app);
 await registerDeskRoutes(app);
 await registerRedeemRoutes(app);
 await registerVerifyRoutes(app);
 
 app.setErrorHandler((err, _req, reply) => {
+  // A request that fails validation is the caller's mistake, not ours.
+  if (err instanceof ZodError) {
+    reply.status(400).send({ error: 'invalid request', fields: err.issues.map((i) => i.path.join('.')) });
+    return;
+  }
   const status = (err as { statusCode?: number }).statusCode ?? 500;
   if (status >= 500) app.log.error(err);
   // A 5xx message can carry internals — an RPC URL with its API key in the

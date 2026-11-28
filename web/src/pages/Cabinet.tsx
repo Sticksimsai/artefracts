@@ -4,39 +4,35 @@ import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { OddsTable } from '../components/OddsTable';
-import { useMachine } from '../lib/api';
-import {
-  buildTx,
-  freshClientSeed,
-  MACHINE_ID,
-  openBoxIx,
-  readDrawCount,
-  readUsdcBalance,
-  toHex,
-} from '../lib/program';
+import { PublicKey } from '@solana/web3.js';
+
+import { api, useMachine } from '../lib/api';
+import { buildBoxPayment, freshClientSeed, readUsdcBalance, toHex } from '../lib/pay';
 
 /**
  * Opening a box as an explicit state machine.
  *
- * Approve → open → settle → reveal has more failure branches than chained
- * promises enumerate honestly: a rejected signature, an insufficient balance,
- * a missing token account, a blockhash that expired, a draw id that another
- * buyer took first. Each of those is a distinct state with its own copy, and
- * the buyer is never left without a status line.
+ * Pay → confirm → register has more failure branches than chained promises
+ * enumerate honestly: a rejected signature, an insufficient balance, a missing
+ * token account, a blockhash that expired, a payment that landed but could not
+ * be registered. Each is a distinct state with its own copy, and the buyer is
+ * never left without a status line.
  */
 type State =
   | { step: 'idle' }
   | { step: 'checking' }
   | { step: 'signing' }
-  | { step: 'confirming'; drawId: bigint }
-  | { step: 'opened'; drawId: bigint }
+  | { step: 'confirming' }
+  | { step: 'registering'; signature: string }
+  | { step: 'opened' }
   | { step: 'error'; message: string; recoverable: boolean };
 
 type Action =
   | { type: 'check' }
   | { type: 'sign' }
-  | { type: 'confirm'; drawId: bigint }
-  | { type: 'opened'; drawId: bigint }
+  | { type: 'confirm' }
+  | { type: 'register'; signature: string }
+  | { type: 'opened' }
   | { type: 'fail'; message: string; recoverable?: boolean }
   | { type: 'reset' };
 
@@ -47,9 +43,11 @@ function reducer(_: State, a: Action): State {
     case 'sign':
       return { step: 'signing' };
     case 'confirm':
-      return { step: 'confirming', drawId: a.drawId };
+      return { step: 'confirming' };
+    case 'register':
+      return { step: 'registering', signature: a.signature };
     case 'opened':
-      return { step: 'opened', drawId: a.drawId };
+      return { step: 'opened' };
     case 'fail':
       return { step: 'error', message: a.message, recoverable: a.recoverable ?? true };
     case 'reset':
@@ -62,6 +60,7 @@ const STATUS: Record<State['step'], string> = {
   checking: 'Checking your balance',
   signing: 'Waiting for your signature',
   confirming: 'Confirming on Solana',
+  registering: 'Payment landed — opening your box',
   opened: 'Open',
   error: 'Stopped',
 };
@@ -77,13 +76,16 @@ export default function Cabinet() {
   const [clientSeed, setClientSeed] = useState<Uint8Array>(() => freshClientSeed());
   const [balance, setBalance] = useState<bigint | null>(null);
 
+  const mint = machine.data ? new PublicKey(machine.data.usdcMint) : null;
+  const mintKey = machine.data?.usdcMint;
+
   useEffect(() => {
-    if (!publicKey) {
+    if (!publicKey || !mintKey) {
       setBalance(null);
       return;
     }
-    readUsdcBalance(connection, publicKey).then(setBalance).catch(() => setBalance(null));
-  }, [connection, publicKey]);
+    readUsdcBalance(connection, publicKey, new PublicKey(mintKey)).then(setBalance).catch(() => setBalance(null));
+  }, [connection, publicKey, mintKey]);
 
   const open = useCallback(async () => {
     if (!publicKey) {
@@ -91,13 +93,18 @@ export default function Cabinet() {
       return;
     }
     const m = machine.data;
-    if (!m) return;
+    if (!m || !mint) return;
+    if (!m.payTo) {
+      dispatch({ type: 'fail', message: 'The cabinet has no payment address configured yet.' });
+      return;
+    }
 
+    let signature: string | null = null;
     try {
       dispatch({ type: 'check' });
 
       const price = BigInt(m.priceBase);
-      const have = await readUsdcBalance(connection, publicKey);
+      const have = await readUsdcBalance(connection, publicKey, mint);
       if (have === null) {
         dispatch({
           type: 'fail',
@@ -115,25 +122,47 @@ export default function Cabinet() {
         return;
       }
 
-      const count = await readDrawCount(connection, MACHINE_ID);
-      const drawId = count + 1n;
-
-      const tx = await buildTx(connection, publicKey, [
-        openBoxIx({ buyer: publicKey, machineId: MACHINE_ID, nextDrawId: drawId, clientSeed }),
-      ]);
+      const tx = await buildBoxPayment({
+        conn: connection,
+        buyer: publicKey,
+        payTo: new PublicKey(m.payTo),
+        mint,
+        priceBase: price,
+        clientSeed,
+      });
 
       dispatch({ type: 'sign' });
-      const sig = await sendTransaction(tx, connection);
+      signature = await sendTransaction(tx, connection);
 
-      dispatch({ type: 'confirm', drawId });
+      dispatch({ type: 'confirm' });
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-      await connection.confirmTransaction(
-        { signature: sig, blockhash, lastValidBlockHeight },
-        'confirmed',
-      );
+      await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
 
-      dispatch({ type: 'opened', drawId });
-      // Straight into the reveal. The settler is already watching.
+      // Tell the backend. If this fails the payment is not lost — the settler
+      // also watches the treasury account and will find it — so retry a few
+      // times before saying so.
+      dispatch({ type: 'register', signature });
+      let drawId: number | null = null;
+      for (let attempt = 0; attempt < 6 && drawId === null; attempt++) {
+        try {
+          drawId = (await api.post<{ drawId: number }>('/boxes', { signature })).drawId;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+      if (drawId === null) {
+        dispatch({
+          type: 'fail',
+          recoverable: false,
+          message:
+            'Your payment went through but we could not open the box from this page. It will be ' +
+            'picked up automatically within a minute and appear in your vault; if it cannot be ' +
+            `drawn it is refunded. Payment: ${signature}`,
+        });
+        return;
+      }
+
+      dispatch({ type: 'opened' });
       navigate(`/pull/${drawId}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -142,27 +171,28 @@ export default function Cabinet() {
         dispatch({ type: 'fail', message: 'You cancelled the signature. Nothing was charged.' });
         return;
       }
-      if (/already in use|custom program error: 0x0/i.test(message)) {
-        // Another buyer took that draw id between our read and our send.
-        dispatch({
-          type: 'fail',
-          message: 'Someone else opened a box in the same moment. Try again — nothing was charged.',
-        });
-        return;
-      }
-      if (/blockhash not found|block height exceeded/i.test(message)) {
+      if (!signature && /blockhash not found|block height exceeded/i.test(message)) {
         dispatch({
           type: 'fail',
           message: 'The transaction expired before it landed. Nothing was charged. Try again.',
         });
         return;
       }
-      dispatch({ type: 'fail', message });
+      dispatch({
+        type: 'fail',
+        message: signature
+          ? `Something went wrong after you signed. Check your wallet before paying again. Payment: ${signature}`
+          : message,
+      });
     }
-  }, [publicKey, machine.data, connection, clientSeed, sendTransaction, navigate, setVisible]);
+  }, [publicKey, machine.data, mint, connection, clientSeed, sendTransaction, navigate, setVisible]);
 
   const m = machine.data;
-  const busy = state.step === 'checking' || state.step === 'signing' || state.step === 'confirming';
+  const busy =
+    state.step === 'checking' ||
+    state.step === 'signing' ||
+    state.step === 'confirming' ||
+    state.step === 'registering';
 
   return (
     <div className="wrap" style={{ paddingTop: 'var(--s-6)' }}>
@@ -172,8 +202,7 @@ export default function Cabinet() {
 
       {machine.isError && (
         <p className="panel panel-alarm" style={{ marginTop: 'var(--s-4)' }}>
-          The cabinet could not be read. The machine may be between configurations — the odds are
-          on-chain, so nothing is lost. Try again shortly.
+          The cabinet could not be read. Nothing has been charged. Try again shortly.
         </p>
       )}
 
@@ -223,7 +252,8 @@ export default function Cabinet() {
 
               <h3 className="eyebrow">Server commitment</h3>
               <p className="dim" style={{ fontSize: 'var(--t-14)' }}>
-                Published before your draw. The revealed seed must hash to exactly this.
+                Published before your draw. The revealed seed must hash to exactly this, and the
+                chain it belongs to was committed on-chain before the first box was sold.
               </p>
               <p className="seal">{m.fairness.commitment ?? 'not committed'}</p>
               {m.fairness.seedsRemaining !== null && (
@@ -277,9 +307,9 @@ export default function Cabinet() {
               </button>
 
               <p className="risk" style={{ marginTop: 'var(--s-3)' }}>
-                If we fail to settle your draw within ten minutes, you can reclaim your payment
-                yourself by calling <span className="mono">refund_unsettled</span> — it needs no
-                permission from us, and it works whether or not we are awake.
+                Opening a box is a plain USDC transfer with your seed in its memo. If your draw
+                cannot be settled within ten minutes, the payment is sent back to your wallet
+                automatically.
               </p>
             </div>
           </div>

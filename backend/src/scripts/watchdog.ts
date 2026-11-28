@@ -9,23 +9,22 @@
  * Checks, each one here because of a specific failure:
  *
  *   stuck draws     — the settler stalled twice; five customers waited
- *   fee balance     — every settle failed for want of a fraction of a cent
+ *   desk SOL        — every send once failed for want of a fraction of a cent
  *   desk float      — drained from $476 to $2.66 while its top-up crashed
  *   seed runway     — an exhausted chain stops the machine dead
+ *   inventory       — an empty class turns sales into refunds
  *   odds integrity  — the published ladder must still sum to a million
  *
  * Exits non-zero when anything is wrong, so the cron run goes red.
  */
 
 import { PublicKey } from '@solana/web3.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql as raw } from 'drizzle-orm';
 
-import { decodeMachine } from '../chain/accounts.js';
-import { connection, fetchAccount, pdas } from '../chain/solana.js';
+import { connection, MACHINE_ID, usdcBalanceOf } from '../chain/solana.js';
 import { closeDb, db } from '../db/client.js';
-import { draws } from '../db/schema.js';
+import { draws, machines, poolEntries } from '../db/schema.js';
 
-const MACHINE_ID = Number(process.env.MACHINE_ID ?? 1);
 const SETTLE_DEADLINE = 600;
 
 interface Finding {
@@ -55,9 +54,9 @@ async function checkStuckDraws(): Promise<void> {
     report(
       'alarm',
       'stuck draws',
-      `${refundable.length} draw(s) past the refund deadline: ${refundable
+      `${refundable.length} draw(s) pending past the ten-minute deadline: ${refundable
         .map((d) => d.drawId)
-        .join(', ')}. These people paid and got nothing. The settler is not working.`,
+        .join(', ')}. They should have settled or been refunded by now. The settler is not working.`,
     );
   } else if (stale.length > 0) {
     report(
@@ -70,80 +69,59 @@ async function checkStuckDraws(): Promise<void> {
   }
 }
 
-async function checkFeeBalance(): Promise<void> {
-  const key = process.env.SETTLER_PUBKEY;
+async function checkDesk(): Promise<void> {
+  const key = process.env.DESK_PUBKEY;
   if (!key) {
-    report('warn', 'fee balance', 'SETTLER_PUBKEY is unset, so the fee balance is unchecked');
+    report('warn', 'desk wallet', 'DESK_PUBKEY is unset, so the desk wallet is unchecked');
     return;
   }
-  const lamports = await connection().getBalance(new PublicKey(key));
-  const sol = lamports / 1e9;
-  if (sol < 0.02) {
-    report('alarm', 'fee balance', `settler holds ${sol.toFixed(4)} SOL — settles will fail. Top up now.`);
-  } else if (sol < 0.1) {
-    report('warn', 'fee balance', `settler holds ${sol.toFixed(4)} SOL — top up soon.`);
-  } else {
-    ok.push(`fee balance: ${sol.toFixed(3)} SOL`);
-  }
-}
+  const owner = new PublicKey(key);
 
-async function checkDeskFloat(): Promise<void> {
-  const acct = process.env.DESK_USDC_ACCOUNT;
-  if (!acct) {
-    report('warn', 'desk float', 'DESK_USDC_ACCOUNT is unset, so the float is unchecked');
-    return;
-  }
-  try {
-    const bal = await connection().getTokenAccountBalance(new PublicKey(acct));
-    const usd = Number(bal.value.amount) / 1e6;
-    if (usd < 100) {
-      report(
-        'alarm',
-        'desk float',
-        `$${usd.toFixed(2)} remaining. The standing bid is published on every certificate page; ` +
-          'an unfunded desk makes it a lie.',
-      );
-    } else if (usd < 500) {
-      report('warn', 'desk float', `$${usd.toFixed(2)} remaining — top up soon.`);
-    } else {
-      ok.push(`desk float: $${usd.toFixed(2)}`);
-    }
-  } catch (e) {
-    report('alarm', 'desk float', `could not read the account: ${(e as Error).message}`);
-  }
+  const sol = (await connection().getBalance(owner)) / 1e9;
+  if (sol < 0.02) report('alarm', 'desk SOL', `${sol.toFixed(4)} SOL — refunds and buybacks will fail. Top up now.`);
+  else if (sol < 0.1) report('warn', 'desk SOL', `${sol.toFixed(4)} SOL — top up soon.`);
+  else ok.push(`desk SOL: ${sol.toFixed(3)}`);
+
+  const usdc = Number(await usdcBalanceOf(owner)) / 1e6;
+  if (usdc < 100) {
+    report(
+      'alarm',
+      'desk float',
+      `$${usdc.toFixed(2)} remaining. The standing bid and every refund are paid from here.`,
+    );
+  } else if (usdc < 500) report('warn', 'desk float', `$${usdc.toFixed(2)} remaining — top up soon.`);
+  else ok.push(`desk float: $${usdc.toFixed(2)}`);
 }
 
 async function checkMachine(): Promise<void> {
-  const [machinePda] = pdas.machine(MACHINE_ID);
-  const machine = await fetchAccount(machinePda, decodeMachine);
+  const [machine] = await db.select().from(machines).where(eq(machines.machineId, MACHINE_ID));
   if (!machine) {
-    report('alarm', 'machine', `machine ${MACHINE_ID} does not exist on-chain`);
+    report('alarm', 'machine', `machine ${MACHINE_ID} does not exist`);
     return;
   }
 
   const sum = machine.oddsPpm.reduce((a, b) => a + b, 0);
-  if (sum !== 1_000_000) {
-    report('alarm', 'odds integrity', `the ladder sums to ${sum}, not 1,000,000`);
-  } else {
-    ok.push('odds integrity: sums to exactly 1,000,000 ppm');
+  if (sum !== 1_000_000) report('alarm', 'odds integrity', `the ladder sums to ${sum}, not 1,000,000`);
+  else ok.push('odds integrity: sums to exactly 1,000,000 ppm');
+
+  const runway = machine.seedCursor ?? 0;
+  if (runway < 100) report('alarm', 'seed runway', `${runway} seals left. At zero the machine stops.`);
+  else if (runway < 2_000) report('warn', 'seed runway', `${runway} seals left — commit a new chain.`);
+  else ok.push(`seed runway: ${runway.toLocaleString()} seals`);
+
+  for (const tier of [1, 2, 3]) {
+    const [d] = await db
+      .select({ depth: raw<number>`coalesce(sum(${poolEntries.remaining}), 0)::int` })
+      .from(poolEntries)
+      .where(and(eq(poolEntries.machineId, MACHINE_ID), eq(poolEntries.tier, tier)));
+    if ((d?.depth ?? 0) === 0) report('alarm', 'inventory', `class ${tier} is empty — draws that roll it are refunded`);
   }
 
-  const runway = Number(machine.seedCursor);
-  if (runway < 100) {
-    report('alarm', 'seed runway', `${runway} seals left. At zero the machine stops.`);
-  } else if (runway < 2_000) {
-    report('warn', 'seed runway', `${runway} seals left — commit a new chain.`);
-  } else {
-    ok.push(`seed runway: ${runway.toLocaleString()} seals`);
-  }
-
-  if (!machine.active) {
-    report('warn', 'machine', 'the machine is inactive — no boxes can be opened');
-  }
+  if (!machine.active) report('warn', 'machine', 'the machine is inactive — payments are refunded');
 }
 
 async function main(): Promise<void> {
-  await Promise.allSettled([checkStuckDraws(), checkFeeBalance(), checkDeskFloat(), checkMachine()]);
+  await Promise.allSettled([checkStuckDraws(), checkDesk(), checkMachine()]);
 
   for (const line of ok) console.log(`  ok   ${line}`);
   for (const f of findings) console.log(`  ${f.level === 'alarm' ? 'ALARM' : 'warn '} ${f.check}: ${f.detail}`);

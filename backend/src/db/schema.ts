@@ -1,12 +1,12 @@
 /**
  * Postgres schema.
  *
- * The database is a cache and an operational ledger, never the source of truth:
- * every row here can be rebuilt from chain state, and `scripts/reconcile-ledger.ts`
- * proves it on a schedule. That ordering matters — on day one a certificate-id /
- * artwork-id mix-up showed collectors somebody else's artwork on their own
- * certificate, which is worse than showing nothing, because nothing is obviously
- * broken and the wrong picture is not.
+ * In the simple-transfer design this database IS the ledger: payments are
+ * on-chain, but draws, certificates and ownership live here. Back it up.
+ *
+ * One lesson carried over: a certificate id and an artwork id are different
+ * numbers. Conflating them once showed collectors somebody else's artwork on
+ * their own certificate, which is worse than showing nothing.
  */
 
 import {
@@ -98,7 +98,9 @@ export const poolEntries = pgTable(
 export const draws = pgTable(
   'draws',
   {
-    drawId: bigint('draw_id', { mode: 'number' }).primaryKey(),
+    drawId: bigint('draw_id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    /** The buyer's payment transaction. Unique, so a payment can open exactly one box. */
+    paySig: text('pay_sig').notNull().unique(),
     machineId: integer('machine_id').notNull(),
     user: text('user').notNull(), // base58 pubkey, stored verbatim — case matters
     clientSeed: text('client_seed').notNull(),
@@ -130,7 +132,7 @@ export const draws = pgTable(
 export const certificates = pgTable(
   'certificates',
   {
-    certId: bigint('cert_id', { mode: 'number' }).primaryKey(),
+    certId: bigint('cert_id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
     artworkId: integer('artwork_id').notNull(),
     owner: text('owner').notNull(),
     shares: integer('shares').notNull().default(1),
@@ -197,30 +199,14 @@ export const redemptions = pgTable(
 export const seedChains = pgTable('seed_chains', {
   chainId: text('chain_id').primaryKey(),
   machineId: integer('machine_id').notNull(),
+  /** The current commitment: keccak of the next seed to be revealed. */
   commitment: text('commitment').notNull(),
+  /** The original commitment, as published on-chain in a memo. */
+  rootCommitment: text('root_commitment').notNull(),
   startIndex: integer('start_index').notNull(),
   cursor: integer('cursor').notNull(),
   committedSig: text('committed_sig'),
   provider: text('provider').notNull(),
   active: boolean('active').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
-
-/** Every reconciliation run, including the clean ones. A ledger nobody watched
- *  being kept is worth less than one with discrepancies in it. */
-export const reconciliations = pgTable('reconciliations', {
-  id: text('id').primaryKey(),
-  ranAt: timestamp('ran_at', { withTimezone: true }).notNull().defaultNow(),
-  certsOnChain: integer('certs_on_chain').notNull(),
-  certsInDb: integer('certs_in_db').notNull(),
-  drawsOnChain: integer('draws_on_chain').notNull(),
-  drawsInDb: integer('draws_in_db').notNull(),
-  discrepancies: jsonb('discrepancies'),
-  clean: boolean('clean').notNull(),
-});
-
-export const cursors = pgTable('cursors', {
-  name: text('name').primaryKey(),
-  value: bigint('value', { mode: 'number' }).notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

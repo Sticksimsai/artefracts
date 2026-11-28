@@ -1,18 +1,14 @@
-# Render blueprint.
-#
-# Four services and two datastores. The split matters: the settler is its own
-# worker with concurrency 1, because seeds are consumed in strict order and a
-# second instance would consume the same seed twice. Do not scale it.
+# Render blueprint — simple-transfer design, no custom Solana program.
 #
 #   web      static site   the frontend
-#   api      web service   public API, admin routes
-#   settler  worker        reveals seeds, settles draws — SINGLETON
-#   watchdog cron          stuck draws, desk float, fee balance
+#   api      web service   public API, desk payouts, admin routes
+#   settler  worker        draws boxes, sends refunds
+#   watchdog cron          stuck draws, desk wallet, inventory
+#   db       Postgres      THE LEDGER — certificates and ownership live here
 #
-# Secrets are not in this file. Everything marked `sync: false` is set once in
-# the Render dashboard; everything marked `generateValue` is created by Render
-# and never seen by anyone. The seed root is a *secret file*, not an
-# environment variable — see `docs/DEPLOY.md`.
+# Secrets are not in this file. Everything marked `sync: false` is set in the
+# Render dashboard. The seed root is a secret FILE on the settler, never an
+# environment variable — the code refuses to start otherwise.
 
 databases:
   - name: artefracts-db
@@ -22,27 +18,17 @@ databases:
     postgresMajorVersion: '16'
 
 services:
-  # ------------------------------------------------------------------ redis
-  - type: keyvalue
-    name: artefracts-redis
-    plan: starter
-    ipAllowList: []
-    maxmemoryPolicy: noeviction # the settle queue must never be evicted
-
-  # -------------------------------------------------------------- frontend
   - type: web
     name: artefracts-web
     runtime: static
     rootDir: web
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
-    pullRequestPreviewsEnabled: true
     buildFilter:
       paths:
         - web/**
     routes:
-      # A single-page app: every unknown path serves index.html so /c/42 and
-      # /t/GC-022/7 work when someone opens them directly or taps a chip.
+      # Single-page app: /c/42 and /t/GC-022/7 must work when opened directly.
       - type: rewrite
         source: /*
         destination: /index.html
@@ -53,9 +39,6 @@ services:
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
       - path: /fonts/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
@@ -63,30 +46,27 @@ services:
         name: Cache-Control
         value: public, max-age=31536000, immutable
     envVars:
-      # The API's public https URL. Not `fromService: hostport` — that is the
-      # private-network address, which a browser cannot reach.
+      # The API's public https URL — not its private-network address.
       - key: VITE_API_URL
         sync: false
       - key: VITE_SOLANA_CLUSTER
         value: mainnet-beta
-      # A separate, origin-restricted RPC key from the settler's. This one is
-      # public the moment anyone opens devtools.
+      # Public the moment anyone opens devtools: use an origin-restricted key,
+      # separate from the backend's.
       - key: VITE_SOLANA_RPC_URL
         sync: false
-      - key: VITE_PROGRAM_ID
-        sync: false
-      - key: VITE_USDC_MINT
-        value: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
       - key: VITE_MACHINE_ID
         value: '1'
 
-  # -------------------------------------------------------------------- api
   - type: web
     name: artefracts-api
     runtime: node
     rootDir: backend
     plan: starter
-    buildCommand: npm ci && npm run build
+    # --include=dev: NODE_ENV=production would otherwise skip TypeScript.
+    buildCommand: npm ci --include=dev && npm run build
+    # Applies the schema before each deploy goes live.
+    preDeployCommand: npm run db:push
     startCommand: npm run start
     healthCheckPath: /health
     buildFilter:
@@ -99,36 +79,19 @@ services:
         fromDatabase:
           name: artefracts-db
           property: connectionString
-      - key: REDIS_HOST
-        fromService:
-          type: keyvalue
-          name: artefracts-redis
-          property: host
-      - key: REDIS_PORT
-        fromService:
-          type: keyvalue
-          name: artefracts-redis
-          property: port
       - key: SOLANA_RPC_URL
         sync: false
-      - key: PROGRAM_ID
-        sync: false
-      - key: USDC_MINT
-        value: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
       - key: MACHINE_ID
         value: '1'
       - key: TREASURY_USDC_ACCOUNT
         sync: false
-      - key: DESK_USDC_ACCOUNT
-        sync: false
-      - key: RESERVE_USDC_ACCOUNT
-        sync: false
       - key: DESK_SECRET_KEY
+        sync: false
+      - key: DESK_USDC_ACCOUNT
         sync: false
       - key: DESK_BID_BPS
         value: '8000'
-      # Server-side only. Never VITE_-prefixed: a build-time prefix puts the
-      # token in the client bundle, where it is public.
+      # Server-side only. Never VITE_-prefixed.
       - key: ADMIN_TOKEN
         generateValue: true
       - key: CORS_ORIGINS
@@ -138,17 +101,13 @@ services:
       - key: PG_POOL_MAX
         value: '4'
 
-  # ---------------------------------------------------------------- settler
   - type: worker
     name: artefracts-settler
     runtime: node
     rootDir: backend
     plan: starter
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:settler
-    # SINGLETON. Seeds are consumed in strict order; a second instance would
-    # reveal the same seed for two different draws, which lets anyone who saw
-    # one outcome predict the other.
     numInstances: 1
     buildFilter:
       paths:
@@ -160,48 +119,29 @@ services:
         fromDatabase:
           name: artefracts-db
           property: connectionString
-      - key: REDIS_HOST
-        fromService:
-          type: keyvalue
-          name: artefracts-redis
-          property: host
-      - key: REDIS_PORT
-        fromService:
-          type: keyvalue
-          name: artefracts-redis
-          property: port
       - key: SOLANA_RPC_URL
-        sync: false
-      - key: PROGRAM_ID
         sync: false
       - key: MACHINE_ID
         value: '1'
       - key: TREASURY_USDC_ACCOUNT
         sync: false
-      - key: SETTLER_SECRET_KEY
+      # Refunds are sent from the desk wallet.
+      - key: DESK_SECRET_KEY
         sync: false
-      - key: ACTIVE_SEED_CHAIN_ID
-        sync: false
-      # The root never lives in an environment variable in production — the
-      # code refuses to start if it does. Upload it as a secret file at
-      # /etc/secrets/seed-root in the Render dashboard.
       - key: SEED_PROVIDER
         value: file
       - key: SEED_ROOT_FILE
         value: /etc/secrets/seed-root
-      - key: PRIORITY_FEE_MICROLAMPORTS
-        value: '20000'
       - key: PG_POOL_MAX
         value: '3'
 
-  # --------------------------------------------------------------- watchdog
   - type: cron
     name: artefracts-watchdog
     runtime: node
     rootDir: backend
     plan: starter
     schedule: '*/10 * * * *'
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: node dist/scripts/watchdog.js
     buildFilter:
       paths:
@@ -215,13 +155,9 @@ services:
           property: connectionString
       - key: SOLANA_RPC_URL
         sync: false
-      - key: PROGRAM_ID
-        sync: false
       - key: MACHINE_ID
         value: '1'
-      - key: SETTLER_PUBKEY
-        sync: false
-      - key: DESK_USDC_ACCOUNT
+      - key: DESK_PUBKEY
         sync: false
       - key: ALERT_WEBHOOK
         sync: false

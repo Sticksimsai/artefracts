@@ -1,26 +1,20 @@
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { Fracture } from '../components/Fracture';
 import { WallLabel } from '../components/WallLabel';
 import { useVerify } from '../lib/api';
-import { buildTx, MACHINE_ID, refundIx } from '../lib/program';
 
 const SETTLE_DEADLINE = 600; // seconds
 
 export default function Pull() {
   const { drawId } = useParams<{ drawId: string }>();
   const verify = useVerify(drawId);
-  const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
 
   const [age, setAge] = useState(0);
-  const [refund, setRefund] = useState<{ state: 'idle' | 'signing' | 'done'; message?: string }>({
-    state: 'idle',
-  });
 
-  const settled = verify.data?.status === 'settled';
+  const status = verify.data?.status;
+  const settled = status === 'settled';
   const openedAt = verify.data?.openedAt;
 
   useEffect(() => {
@@ -33,42 +27,22 @@ export default function Pull() {
   }, [settled, openedAt]);
 
   const result = verify.data?.result;
-  const image = result?.workId
-    ? `${import.meta.env.VITE_ASSET_BASE ?? ''}/slabs/${result.workId}.webp`
-    : '';
-
-  async function reclaim() {
-    if (!publicKey || !drawId) return;
-    try {
-      setRefund({ state: 'signing' });
-      const tx = await buildTx(connection, publicKey, [
-        refundIx({ buyer: publicKey, machineId: MACHINE_ID, drawId: BigInt(drawId) }),
-      ]);
-      const sig = await sendTransaction(tx, connection);
-      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-      await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed');
-      setRefund({ state: 'done', message: sig });
-    } catch (err) {
-      setRefund({
-        state: 'idle',
-        message: err instanceof Error ? err.message : 'The refund did not go through.',
-      });
-    }
-  }
+  // A work with no image yet gets an empty slab — never another work's picture.
+  const image = `${import.meta.env.VITE_ASSET_BASE ?? ''}${result?.slabUrl ?? '/slabs/_blank.webp'}`;
 
   // ---------------------------------------------------------------- refunded
 
-  if (refund.state === 'done' || verify.data?.status === 'Refunded') {
+  if (status === 'refunded') {
     return (
       <div className="wrap narrow" style={{ padding: 'var(--s-7) var(--gutter)', textAlign: 'center' }}>
         <h1 className="display" style={{ fontSize: 'var(--t-44)' }}>
           Refunded
         </h1>
         <p className="light dim">
-          Your payment is back in your wallet. You did that yourself, on-chain, without needing
-          anything from us — which is how it is supposed to work.
+          This box could not be drawn, so your payment was sent back to your wallet. That is our
+          failure, not yours.
         </p>
-        {refund.message && <p className="seal">{refund.message}</p>}
+        {verify.data?.refundSig && <p className="seal">Refund: {verify.data.refundSig}</p>}
         <p style={{ marginTop: 'var(--s-5)' }}>
           <Link to="/cabinet">Back to the cabinet</Link>
         </p>
@@ -76,9 +50,9 @@ export default function Pull() {
     );
   }
 
-  // --------------------------------------------------------- past the deadline
+  // ------------------------------------------- could not be drawn / overdue
 
-  if (!settled && age >= SETTLE_DEADLINE) {
+  if (status === 'failed' || (!settled && age >= SETTLE_DEADLINE)) {
     return (
       <div className="wrap narrow" style={{ padding: 'var(--s-7) var(--gutter)' }}>
         <div className="panel panel-alarm">
@@ -86,26 +60,18 @@ export default function Pull() {
             This draw did not settle
           </h1>
           <p>
-            We failed to reveal the seed within ten minutes, so your box never opened. That is our
-            failure, not yours, and you do not have to wait for us to fix it: the button below calls
-            the program directly and returns your payment. Only you can sign it.
+            We could not draw this box, so your payment is being sent back to the wallet that paid.
+            You do not need to do anything. This page will show the refund transaction when it
+            lands.
           </p>
           <p className="risk mono">
-            Draw {drawId} · opened {Math.floor(age / 60)} minutes ago
+            Draw {drawId}
+            {verify.data?.paySig ? ` · payment ${verify.data.paySig.slice(0, 16)}…` : ''}
           </p>
-          {refund.message && <p style={{ color: 'var(--lot)', fontSize: 'var(--t-14)' }}>{refund.message}</p>}
-          <button
-            className="primary"
-            onClick={reclaim}
-            disabled={refund.state === 'signing' || !publicKey}
-            style={{ marginTop: 'var(--s-3)' }}
-          >
-            {!publicKey
-              ? 'Connect the wallet that paid'
-              : refund.state === 'signing'
-                ? 'Waiting for your signature'
-                : 'Reclaim my payment'}
-          </button>
+          <p className="risk">
+            If nothing has arrived after a few more minutes, contact us with the draw number above.
+            Your payment and its memo are on-chain, so there is a public record of it either way.
+          </p>
         </div>
       </div>
     );
@@ -130,7 +96,7 @@ export default function Pull() {
             </p>
             <p className="dim" style={{ maxWidth: 380, margin: 'var(--s-4) auto 0', fontSize: 'var(--t-14)' }}>
               The seed is still secret. Once it is revealed it must hash to the commitment that was
-              published before you opened this box — otherwise the program refuses it.
+              published before you opened this box, and you can check that yourself.
             </p>
           </div>
         </div>
@@ -168,8 +134,8 @@ export default function Pull() {
       <div className="wrap" style={{ paddingBottom: 'var(--s-5)', textAlign: 'center' }}>
         <p className="risk">
           {settled
-            ? 'Every input to this result is on-chain and will stay there. You can reproduce it without us.'
-            : 'If this takes more than ten minutes you will be able to reclaim your payment yourself.'}
+            ? 'Every input to this result is published. You can recompute it yourself on the verify page.'
+            : 'If this cannot settle within ten minutes, your payment is sent back automatically.'}
         </p>
       </div>
     </div>

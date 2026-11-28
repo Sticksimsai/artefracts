@@ -51,17 +51,12 @@ export default function Funds() {
             <Account
               label="Desk float"
               address={f.deskFloat}
-              note="The standing bid is paid from here. If this is empty, the desk cannot buy — check it before you rely on the bid."
-            />
-            <Account
-              label="Escrow"
-              address={f.escrow}
-              note="Where your payment sits between opening a box and the draw settling. It does not reach us until the draw resolves, which is what makes the refund path honest."
+              note="The standing bid and refunds are paid from here. If this is empty, the desk cannot buy — check it before you rely on the bid."
             />
             <Account
               label="Treasury"
               address={f.treasury}
-              note="Settled box revenue. Operations come from here."
+              note="Where boxes are paid for. Every payment in is visible here, each with its memo."
             />
             <Account
               label="Reserve"

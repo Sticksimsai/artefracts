@@ -138,7 +138,7 @@ export default function Landing() {
             style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', marginTop: 'var(--s-4)' }}
           >
             {[
-              ['01', 'Open a box', 'Pay in USDC. Your browser contributes a seed we cannot see in advance.'],
+              ['01', 'Open a box', 'Send $25 in USDC. Your browser adds a seed we cannot see in advance.'],
               ['02', 'The seal breaks', 'We reveal the next seed in a chain committed before you existed as a customer.'],
               ['03', 'You hold a facet', 'A certificate for one share of one work, with a published mark.'],
               ['04', 'Keep, sell, or claim', 'Hold it, sell it to the desk at 80%, or claim the physical card.'],
@@ -172,9 +172,9 @@ export default function Landing() {
             Published odds. Verifiable draws.
           </h2>
           <p style={{ maxWidth: 600, margin: 'var(--s-4) auto 0' }}>
-            Every box's odds are fixed on-chain and sum to exactly one million parts per million —
-            the program rejects anything else. Every draw can be reproduced from its seed by anyone,
-            using only the chain. We publish the expected value too:{' '}
+            The odds are published and sum to exactly one million parts per million. The seed chain
+            was committed on-chain before the first box was sold, and every draw can be recomputed
+            from its published inputs by anyone. We publish the expected value too:{' '}
             <strong className="mono">{machine.data?.publishedEv.display ?? '$18.50 on a $25 box'}</strong>.
             Most boxes return less than you paid. That is what the number means, and we would rather
             you knew it before you spent anything.

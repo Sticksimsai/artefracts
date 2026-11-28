@@ -79,26 +79,29 @@ export default function Transparency() {
 
           <hr className="rule" />
 
-          <h2 className="subhead">What is structural rather than promised</h2>
+          <h2 className="subhead">What you can check, and what you are trusting</h2>
           <ul style={{ fontSize: 'var(--t-14)', lineHeight: 1.7, maxWidth: 680 }}>
             <li>
-              The odds are on-chain and must sum to exactly 1,000,000 ppm. The program rejects any
-              other configuration, so the published ladder and the one in use cannot diverge.
+              <strong>Checkable:</strong> the seed chain's commitment was published on-chain, in a
+              memo, before any box was sold. Every revealed seed hashes back to it.
             </li>
             <li>
-              The seed chain is committed before any box is sold, and the program refuses any seed
-              that does not hash to the current commitment. We cannot choose your outcome.
+              <strong>Checkable:</strong> your payment and the seed your browser contributed are in
+              your own transaction. We cannot change either after the fact.
             </li>
             <li>
-              Ten minutes after opening, you can reclaim your payment yourself. That path is signed
-              by you and nobody else — it works whether or not we are awake, solvent, or willing.
+              <strong>Checkable:</strong> every draw can be recomputed from its published inputs on
+              the verify page, without our server.
             </li>
             <li>
-              The desk float is a public account. You can check it before you rely on the bid.
+              <strong>Checkable:</strong> the desk wallet is public. You can read its balance before
+              you rely on the bid.
             </li>
             <li>
-              Draw records are never deleted. We pay the rent to keep every draw independently
-              verifiable on-chain, forever.
+              <strong>Trusted:</strong> certificates, ownership and the remaining inventory are
+              recorded by us, not by a smart contract. Refunds and buybacks are sent by us. If a
+              draw cannot settle within ten minutes the refund is automatic, but it is our system
+              that sends it.
             </li>
           </ul>
         </>

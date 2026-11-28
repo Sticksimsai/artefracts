@@ -1,11 +1,18 @@
-import { desc, eq, isNotNull, sql as raw } from 'drizzle-orm';
+import { desc, eq, sql as raw } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 
-import { decodeMachine, decodeTierPool, usd } from '../../chain/accounts.js';
-import { escrowUsdcFor, fetchAccount, pdas } from '../../chain/solana.js';
 import { db } from '../../db/client.js';
-import { artworks, certificates, deskTrades, draws, machines, redemptions } from '../../db/schema.js';
-import { toHex } from '../../services/outcome.js';
+import {
+  artworks,
+  certificates,
+  deskTrades,
+  draws,
+  machines,
+  poolEntries,
+  redemptions,
+  seedChains,
+} from '../../db/schema.js';
+import { usd } from '../../services/money.js';
 
 const MACHINE_ID = Number(process.env.MACHINE_ID ?? 1);
 
@@ -22,44 +29,51 @@ export async function registerPublicRoutes(app: FastifyInstance): Promise<void> 
     const [row] = await db.select().from(machines).where(eq(machines.machineId, id));
     if (!row) throw Object.assign(new Error('no such machine'), { statusCode: 404 });
 
-    const [machinePda] = pdas.machine(id);
-    const onChain = await fetchAccount(machinePda, decodeMachine);
+    const depth = await db
+      .select({
+        tier: poolEntries.tier,
+        depth: raw<number>`coalesce(sum(${poolEntries.remaining}), 0)::int`,
+        works: raw<number>`count(*) filter (where ${poolEntries.remaining} > 0)::int`,
+      })
+      .from(poolEntries)
+      .where(eq(poolEntries.machineId, id))
+      .groupBy(poolEntries.tier);
 
-    const pools = await Promise.all(
-      [1, 2, 3].map(async (tier) => {
-        const [poolPda] = pdas.pool(id, tier);
-        const pool = await fetchAccount(poolPda, decodeTierPool);
-        return {
-          tier,
-          name: TIER_NAMES[tier],
-          depth: pool ? Number(pool.depth) : 0,
-          works: pool ? pool.entries.filter((e) => e.remaining > 0).length : 0,
-        };
-      }),
-    );
+    const [chain] = await db.select().from(seedChains).where(eq(seedChains.machineId, id));
+    const price = Number(row.priceBase) / 1e6;
 
     return {
       machineId: id,
       name: row.name,
-      price: usd(onChain?.price ?? row.priceBase),
-      priceBase: String(onChain?.price ?? row.priceBase),
-      active: onChain?.active ?? row.active,
-      version: onChain?.version ?? row.version,
-      oddsPpm: onChain?.oddsPpm ?? row.oddsPpm,
-      // Published, not inferred. The house edge was conceded on day one and
-      // every later honesty decision followed from having done so.
+      price: usd(row.priceBase),
+      priceBase: String(row.priceBase),
+      active: row.active,
+      version: row.version,
+      oddsPpm: row.oddsPpm,
+      // Published, not inferred. The house edge was conceded on day one.
       publishedEv: {
         ratio: row.publishedEvRatio,
-        display: `$${(Number(onChain?.price ?? row.priceBase) / 1e6 * row.publishedEvRatio).toFixed(2)} on a $${(Number(onChain?.price ?? row.priceBase) / 1e6).toFixed(0)} box`,
+        display: `$${(price * row.publishedEvRatio).toFixed(2)} on a $${price.toFixed(0)} box (${Math.round(row.publishedEvRatio * 100)}%)`,
       },
       fairness: {
-        commitment: onChain ? toHex(onChain.seedCommitment) : row.seedCommitment,
-        seedsRemaining: onChain ? Number(onChain.seedCursor) : row.seedCursor,
+        commitment: row.seedCommitment,
+        seedsRemaining: row.seedCursor,
+        rootCommitment: chain?.rootCommitment ?? null,
+        // The transaction whose memo published the original commitment,
+        // on-chain and timestamped, before any box was sold.
+        commitSig: chain?.committedSig ?? null,
         construction: 'keccak256 hash chain, revealed in reverse',
         verify: 'keccak256(serverSeed) must equal the commitment published before your draw',
       },
-      pools,
-      escrow: escrowUsdcFor(id).toBase58(),
+      pools: [1, 2, 3].map((tier) => ({
+        tier,
+        name: TIER_NAMES[tier],
+        depth: depth.find((d) => d.tier === tier)?.depth ?? 0,
+        works: depth.find((d) => d.tier === tier)?.works ?? 0,
+      })),
+      // Where a box is paid for: send exactly the price in USDC here, with the memo.
+      payTo: process.env.TREASURY_USDC_ACCOUNT ?? null,
+      usdcMint: process.env.USDC_MINT ?? 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
     };
   });
 
@@ -177,11 +191,10 @@ export async function registerPublicRoutes(app: FastifyInstance): Promise<void> 
       deskFloat: process.env.DESK_USDC_ACCOUNT ?? null,
       reserve: process.env.RESERVE_USDC_ACCOUNT ?? null,
       treasury: process.env.TREASURY_USDC_ACCOUNT ?? null,
-      escrow: escrowUsdcFor(MACHINE_ID).toBase58(),
       paidOutByDesk: usd(BigInt(sum?.paid ?? '0')),
       note:
-        'These are addresses, not assurances. The desk float is a public account and the refund ' +
-        'path does not need us alive — both are structural rather than promises.',
+        'These are public addresses. You can read every balance, and every payment in or out, ' +
+        'without asking us.',
     };
   });
 

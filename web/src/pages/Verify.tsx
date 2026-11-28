@@ -125,7 +125,7 @@ export default function Verify() {
       <p>
         Before a single box was sold, we generated 32 random bytes and hashed them a hundred
         thousand times, each hash feeding the next. We published the <em>last</em> value of that
-        chain on-chain — a commitment to a sequence nobody had seen. Seeds are then revealed in
+        chain on-chain, in a transaction memo — a commitment to a sequence nobody had seen. Seeds are then revealed in
         reverse: each one we reveal hashes to the value we published before it. You can chain that
         check backwards as far as the history goes.
       </p>

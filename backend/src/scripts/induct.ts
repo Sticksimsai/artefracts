@@ -1,7 +1,10 @@
 /**
  * Induct works into the vault and commit shares to a machine's pools.
  *
- *   npx tsx src/scripts/induct.ts <csv> [--commit] [--dry-run]
+ *   npx tsx src/scripts/induct.ts <csv> [--commit] [--dry-run] [--slabs]
+ *
+ * --slabs records /slabs/<work_id>.webp as each work's image. Leave it off
+ * until those files are actually deployed.
  *
  * CSV columns: artwork_id,work_id,title,tier,edition_cap,mark_usd,grade,units
  *
@@ -9,20 +12,20 @@
  * and it was right: a bad row in a batch of five hundred is a long evening,
  * and a tier that drains mid-sale stops draws dead.
  *
- * Two guards the original lacked and wanted:
- *   - a valuation that has expired cannot be committed; the program refuses it
- *   - shares committed plus shares already minted can never exceed the edition
+ * Guard: shares committed plus shares already issued can never exceed the
+ * edition.
  */
 
 import { readFileSync } from 'node:fs';
 
-import { decodeArtwork, decodeTierPool, toBase, usd } from '../chain/accounts.js';
-import { fetchAccount, instructions, pdas, send, signer } from '../chain/solana.js';
-import { closeDb, db } from '../db/client.js';
-import { artworks } from '../db/schema.js';
+import { and, eq, sql as raw } from 'drizzle-orm';
 
-const MACHINE_ID = Number(process.env.MACHINE_ID ?? 1);
-/** Marks are refreshed quarterly; the program rejects a stale one. */
+import { MACHINE_ID } from '../chain/solana.js';
+import { closeDb, db } from '../db/client.js';
+import { artworks, poolEntries } from '../db/schema.js';
+import { toBase } from '../services/money.js';
+
+/** Marks are refreshed quarterly. */
 const NAV_DAYS = Number(process.env.NAV_VALID_DAYS ?? 90);
 
 interface Row {
@@ -89,6 +92,7 @@ async function main(): Promise<void> {
   }
   const commit = process.argv.includes('--commit');
   const dryRun = process.argv.includes('--dry-run');
+  const slabs = process.argv.includes('--slabs');
 
   const rows = parse(path);
   const navExpires = Math.floor(Date.now() / 1000) + NAV_DAYS * 86_400;
@@ -107,48 +111,11 @@ async function main(): Promise<void> {
     return;
   }
 
-  const curator = signer('CURATOR_SECRET_KEY');
-  console.log(`\n  curator ${curator.publicKey.toBase58()}\n`);
-
   let registered = 0;
   let committed = 0;
 
   for (const r of rows) {
-    const [artworkPda] = pdas.artwork(r.artworkId);
-    const existing = await fetchAccount(artworkPda, decodeArtwork);
-
-    if (!existing) {
-      await send(
-        [
-          instructions.registerArtwork({
-            curator: curator.publicKey,
-            artworkId: r.artworkId,
-            tier: r.tier,
-            editionCap: r.editionCap,
-            mark: toBase(r.markUsd),
-            navExpires,
-            workId: r.workId,
-          }),
-        ],
-        [curator],
-      );
-      registered++;
-      console.log(`    registered ${r.workId}`);
-    } else {
-      // Refresh the mark so the valuation is current before committing.
-      await send(
-        [
-          instructions.updateNav({
-            curator: curator.publicKey,
-            artworkId: r.artworkId,
-            mark: toBase(r.markUsd),
-            navExpires,
-          }),
-        ],
-        [curator],
-      );
-      console.log(`    refreshed  ${r.workId} (mark $${usd(toBase(r.markUsd))})`);
-    }
+    const [existing] = await db.select().from(artworks).where(eq(artworks.artworkId, r.artworkId));
 
     await db
       .insert(artworks)
@@ -161,51 +128,55 @@ async function main(): Promise<void> {
         markBase: toBase(r.markUsd),
         navExpiresAt: new Date(navExpires * 1000),
         grade: r.grade || null,
-        slabUrl: `/slabs/${r.workId}.webp`,
+        // Only claim an image exists when told one does. A broken image on a
+        // certificate is worse than an honest blank slab.
+        slabUrl: slabs ? `/slabs/${r.workId}.webp` : null,
       })
       .onConflictDoUpdate({
         target: artworks.artworkId,
         set: { markBase: toBase(r.markUsd), navExpiresAt: new Date(navExpires * 1000), title: r.title },
       });
+    if (!existing) registered++;
 
     if (commit && r.units > 0) {
-      const [poolPda] = pdas.pool(MACHINE_ID, r.tier);
-      if (!(await fetchAccount(poolPda, decodeTierPool))) {
-        await send(
-          [instructions.initTierPool({ curator: curator.publicKey, machineId: MACHINE_ID, tier: r.tier })],
-          [curator],
+      const [pool] = await db
+        .select()
+        .from(poolEntries)
+        .where(and(eq(poolEntries.machineId, MACHINE_ID), eq(poolEntries.artworkId, r.artworkId)));
+
+      // Shares in the pool plus shares already issued can never exceed the edition.
+      const already = (pool?.remaining ?? 0) + (existing?.minted ?? 0);
+      if (already + r.units > r.editionCap) {
+        throw new Error(
+          `${r.workId}: ${already} share(s) already committed or issued; adding ${r.units} ` +
+            `would exceed the edition of ${r.editionCap}`,
         );
-        console.log(`    created tier ${r.tier} pool`);
       }
-      await send(
-        [
-          instructions.commitToPool({
-            curator: curator.publicKey,
-            machineId: MACHINE_ID,
-            tier: r.tier,
-            artworkId: r.artworkId,
-            units: r.units,
-          }),
-        ],
-        [curator],
-      );
+
+      await db
+        .insert(poolEntries)
+        .values({ machineId: MACHINE_ID, tier: r.tier, artworkId: r.artworkId, weight: existing?.weight ?? 100, remaining: r.units })
+        .onConflictDoUpdate({
+          target: [poolEntries.machineId, poolEntries.tier, poolEntries.artworkId],
+          set: { remaining: (pool?.remaining ?? 0) + r.units },
+        });
       committed += r.units;
-      console.log(`    committed  ${r.units} share(s) of ${r.workId} to tier ${r.tier}`);
     }
   }
 
-  console.log(`\n  ${registered} registered · ${committed} share(s) committed`);
+  console.log(`\n  ${registered} new work(s) · ${committed} share(s) committed`);
 
   if (commit) {
-    for (const tier of [1, 2, 3]) {
-      const [poolPda] = pdas.pool(MACHINE_ID, tier);
-      const pool = await fetchAccount(poolPda, decodeTierPool);
-      if (pool) {
-        console.log(
-          `  tier ${tier}: depth ${pool.depth}, ${pool.entries.filter((e) => e.remaining > 0).length} work(s)`,
-        );
-      }
-    }
+    const depth = await db
+      .select({
+        tier: poolEntries.tier,
+        depth: raw<number>`coalesce(sum(${poolEntries.remaining}), 0)::int`,
+        works: raw<number>`count(*)::int`,
+      })
+      .from(poolEntries)
+      .where(eq(poolEntries.machineId, MACHINE_ID))
+      .groupBy(poolEntries.tier);
+    for (const d of depth) console.log(`  class ${d.tier}: depth ${d.depth}, ${d.works} work(s)`);
   }
 
   await closeDb();

@@ -1,11 +1,11 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
-import { decodeCertificate, usd } from '../../chain/accounts.js';
-import { fetchAccount, pdas } from '../../chain/solana.js';
 import { db } from '../../db/client.js';
 import { artworks, certificates, redemptions } from '../../db/schema.js';
+import { verifyAction } from '../../services/auth.js';
+import { usd } from '../../services/money.js';
 
 const address = z.object({
   name: z.string().min(2).max(120),
@@ -27,67 +27,52 @@ export async function registerRedeemRoutes(app: FastifyInstance): Promise<void> 
    * is thin or negative margin, which is a deliberate choice while volume is
    * low.
    *
-   * The certificate must already be locked on-chain before we accept the order.
-   * The lock happens at order time rather than at dispatch for a specific
-   * reason: otherwise a holder could order a card and sell the certificate to
-   * the desk while it was being printed, and we would ship a card for a
-   * certificate they no longer own.
+   * The holder signs a message with their wallet. The certificate locks at
+   * order time rather than at dispatch for a specific reason: otherwise a
+   * holder could order a card and sell the certificate to the desk while it
+   * was being printed, and we would ship a card for a certificate they no
+   * longer own. Lock and order happen in one database transaction.
    */
   app.post('/redeem', async (req) => {
     const body = z
       .object({
         certId: z.number().int().positive(),
-        owner: z.string().min(32),
-        lockSig: z.string().min(32),
+        owner: z.string().min(32).max(44),
+        issuedAt: z.number().int(),
+        signature: z.string().min(40),
         address,
       })
       .parse(req.body);
 
-    const [existing] = await db
-      .select()
-      .from(redemptions)
-      .where(eq(redemptions.certId, body.certId));
-    if (existing) {
-      throw Object.assign(new Error(`certificate ${body.certId} already has order Nº ${existing.orderNo}`), {
-        statusCode: 409,
-      });
-    }
+    verifyAction({ action: 'claim', certId: body.certId, owner: body.owner, issuedAt: body.issuedAt, signature: body.signature });
 
-    const [certPda] = pdas.certificate(BigInt(body.certId));
-    const onChain = await fetchAccount(certPda, decodeCertificate);
-    if (!onChain) throw Object.assign(new Error('certificate not found on-chain'), { statusCode: 404 });
-    if (onChain.owner.toBase58() !== body.owner) {
-      throw Object.assign(new Error('you do not hold this certificate'), { statusCode: 403 });
-    }
-    if (!onChain.redeemed) {
-      // We do not take an order for a certificate that is still sellable.
-      throw Object.assign(
-        new Error(
-          'certificate is not locked yet. Sign claim_redemption first — the lock is what ' +
-            'stops the certificate being sold while the card is printed.',
-        ),
-        { statusCode: 409 },
-      );
-    }
-
-    const [row] = await db
-      .insert(redemptions)
-      .values({
-        certId: body.certId,
-        owner: body.owner,
-        status: 'ordered',
-        lockSig: body.lockSig,
-        ...body.address,
-      })
-      .returning({ orderNo: redemptions.orderNo });
-
-    await db
-      .update(certificates)
-      .set({ redeemed: true })
-      .where(eq(certificates.certId, body.certId));
+    const orderNo = await db.transaction(async (tx) => {
+      const locked = await tx
+        .update(certificates)
+        .set({ redeemed: true })
+        .where(
+          and(
+            eq(certificates.certId, body.certId),
+            eq(certificates.owner, body.owner),
+            eq(certificates.redeemed, false),
+          ),
+        )
+        .returning({ certId: certificates.certId });
+      if (locked.length === 0) {
+        throw Object.assign(
+          new Error('this wallet does not hold that certificate, or it has already been claimed'),
+          { statusCode: 409 },
+        );
+      }
+      const [row] = await tx
+        .insert(redemptions)
+        .values({ certId: body.certId, owner: body.owner, status: 'ordered', lockSig: body.signature, ...body.address })
+        .returning({ orderNo: redemptions.orderNo });
+      return row.orderNo;
+    });
 
     return {
-      orderNo: row.orderNo,
+      orderNo,
       certId: body.certId,
       status: 'ordered',
       includes: ['card', 'case', 'NFC chip', 'signed COA', 'worldwide postage'],

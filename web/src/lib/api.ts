@@ -84,11 +84,14 @@ export interface MachineView {
   fairness: {
     commitment: string | null;
     seedsRemaining: number | null;
+    rootCommitment: string | null;
+    commitSig: string | null;
     construction: string;
     verify: string;
   };
   pools: TierPool[];
-  escrow: string;
+  payTo: string | null;
+  usdcMint: string;
 }
 
 export interface DrawRow {
@@ -148,9 +151,7 @@ export interface CertificateView {
   mintedAt: string;
   slabUrl: string | null;
   imageUrl: string | null;
-  pda: string;
   order: { orderNo: number; status: string } | null;
-  onChain: { verified: boolean; mintValue?: string; serial?: number };
 }
 
 export interface VaultView {
@@ -158,7 +159,7 @@ export interface VaultView {
   count: number;
   markTotal: string;
   deskTotal: string;
-  certificates: (Omit<CertificateView, 'owner' | 'pda' | 'order' | 'onChain' | 'sellable'> & {
+  certificates: (Omit<CertificateView, 'owner' | 'order' | 'sellable'> & {
     deskBid: string;
   })[];
 }
@@ -184,6 +185,8 @@ export interface VerifyView {
   drawId: number;
   status: string;
   note?: string;
+  paySig?: string;
+  refundSig?: string | null;
   clientSeed?: string;
   priorCommitment?: string;
   openedAt?: string;
@@ -205,10 +208,11 @@ export interface VerifyView {
     artworkId: number;
     workId: string | null;
     title: string | null;
+    slabUrl: string | null;
     serial: number;
   };
   checks?: { sealValid: boolean; tierMatches: boolean; note: string };
-  verifyYourself?: { account: string; how: string; snippet: string };
+  onChain?: { paySig: string; commitSig: string | null; rootCommitment: string | null; how: string };
 }
 
 export interface Stats {
@@ -222,7 +226,6 @@ export interface Funds {
   deskFloat: string | null;
   reserve: string | null;
   treasury: string | null;
-  escrow: string;
   paidOutByDesk: string;
   note: string;
 }

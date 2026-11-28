@@ -1,0 +1,542 @@
+artwork_id,work_id,title,tier,edition_cap,mark_usd,grade,units
+1,S1-F01,Sleeping Cat,2,25,52.50,RARITY 10,25
+2,S1-F02,Seated Hound,2,25,52.50,RARITY 10,25
+3,S1-F03,Crouching Hare,2,25,52.50,RARITY 10,25
+4,S1-F04,Perched Dove,2,25,52.50,RARITY 10,25
+5,S1-F05,Shepherd's Dog,2,25,52.50,RARITY 10,25
+6,S1-F06,Tabby with Fish,2,25,52.50,RARITY 10,25
+7,S1-F07,Grey Mare,2,25,52.50,RARITY 10,25
+8,S1-F08,Owl at Dusk,2,25,52.50,RARITY 10,25
+9,S1-F09,White Cat on Lapis,3,5,175.00,CROWN X,5
+10,S1-F10,Leaping Greyhound,3,5,175.00,CROWN X,5
+11,S1-F11,Fox with Gilded Brush,3,5,175.00,CROWN X,5
+12,S1-F12,Peacock Regarding a Star,3,5,175.00,CROWN X,5
+13,S1-F13,Constellation of the Great Cat,3,5,175.00,CROWN X,5
+14,S1-F14,Hounds in the Painted Frame,3,5,175.00,CROWN X,5
+15,S1-F15,Ascent of the Winged Horse,3,5,175.00,CROWN X,5
+16,S1-F16,Owl of the Night Office,3,5,175.00,CROWN X,5
+17,S1-F17,The Lion Enthroned,3,5,175.00,CROWN X,5
+18,S1-F18,Madonna of the Cats,3,5,175.00,CROWN X,5
+19,S1-F19,The Hound of the Saint,3,5,175.00,CROWN X,5
+20,S1-F20,The Cat in Glory,3,5,175.00,CROWN X,5
+21,S1-F21,The Dog in Glory,3,5,175.00,CROWN X,5
+22,GC-001,Fortune's Overflowing Horn,1,300,17.50,COMMON 7,300
+23,GC-002,The Wheel Turned by an Angel,1,300,17.50,COMMON 7,300
+24,GC-003,The Dice Beyond the Fence,1,300,17.50,COMMON 7,300
+25,GC-004,Chance upon the Golden Sphere,1,300,17.50,COMMON 7,300
+26,GC-005,The Quarrel over a Coin,1,300,17.50,COMMON 7,300
+27,GC-006,The Blind Archer,1,300,17.50,COMMON 7,300
+28,GC-007,The Sleep of Plenty,1,300,17.50,COMMON 7,300
+29,GC-008,The Two Covered Cups,1,300,17.50,COMMON 7,300
+30,GC-009,The Ladder of Gilded Rungs,1,300,17.50,COMMON 7,300
+31,GC-010,The Broken Wheel,1,300,17.50,COMMON 7,300
+32,GC-011,Fortuna at Daybreak,1,300,17.50,COMMON 7,300
+33,GC-012,The Music of the Wheel,1,300,17.50,COMMON 7,300
+34,GC-013,The Dice and the Burning Thread,1,300,17.50,COMMON 7,300
+35,GC-014,The Dancer on the Rolling Orb,1,300,17.50,COMMON 7,300
+36,GC-015,The Coin of Discord,1,300,17.50,COMMON 7,300
+37,GC-016,The Arrow of Gold,1,300,17.50,COMMON 7,300
+38,GC-017,The Dreaming Giver,1,300,17.50,COMMON 7,300
+39,GC-018,The Choice of the Youth,1,300,17.50,COMMON 7,300
+40,GC-019,The Climb Through the Storm,1,300,17.50,COMMON 7,300
+41,GC-020,The Menders of Fortune,1,300,17.50,COMMON 7,300
+42,GC-021,The Blindfolded Benefactress,1,300,17.50,COMMON 7,300
+43,GC-022,The Rise and the Fall,1,300,17.50,COMMON 7,300
+44,GC-023,The Young Gambler's Cast,1,300,17.50,COMMON 7,300
+45,GC-024,Allegory of Balanced Chance,1,300,17.50,COMMON 7,300
+46,GC-025,The Laughing Third,1,300,17.50,COMMON 7,300
+47,GC-026,The Archer of Daybreak,1,300,17.50,COMMON 7,300
+48,GC-027,The Gleaners of Heaven,1,300,17.50,COMMON 7,300
+49,GC-028,The Masked Offering,1,300,17.50,COMMON 7,300
+50,GC-029,The Scattered Spokes,1,300,17.50,COMMON 7,300
+51,GC-030,The Cornucopia Overturned,1,300,17.50,COMMON 7,300
+52,GC-031,The Wheel at Dawn,1,300,17.50,COMMON 7,300
+53,GC-032,The Wager at the Fence,1,300,17.50,COMMON 7,300
+54,GC-033,The Orbit of Coins,1,300,17.50,COMMON 7,300
+55,GC-034,The Spilled Purse,1,300,17.50,COMMON 7,300
+56,GC-035,Plenty Behind the Fence,1,300,17.50,COMMON 7,300
+57,GC-036,The Hidden Portion,1,300,17.50,COMMON 7,300
+58,GC-037,The Wheel and the Gilded Deck,1,300,17.50,COMMON 7,300
+59,GC-038,Our Lady of the Golden Rain,1,300,17.50,COMMON 7,300
+60,GC-039,The Great Gilded Wheel,1,300,17.50,COMMON 7,300
+61,GC-040,The Elder and the Dice,1,300,17.50,COMMON 7,300
+62,GC-041,The Scarf in the Wind,1,300,17.50,COMMON 7,300
+63,GC-042,The Dispute at Dawn,1,300,17.50,COMMON 7,300
+64,GC-043,The Drift of Coins,1,300,17.50,COMMON 7,300
+65,GC-044,The Veiled Vessels,1,300,17.50,COMMON 7,300
+66,GC-045,The Putto with the Camera,1,300,17.50,COMMON 7,300
+67,GC-046,Allegory of Blind Bounty,1,300,17.50,COMMON 7,300
+68,GC-047,The Hooded Sleeper,1,300,17.50,COMMON 7,300
+69,GC-048,The Hesitant Hand,1,300,17.50,COMMON 7,300
+70,GC-049,Fortune's Twin Chalices,1,300,17.50,COMMON 7,300
+71,GC-050,The Mask and the Cup,1,300,17.50,COMMON 7,300
+72,GC-051,The Chart of Rising Stars,1,300,17.50,COMMON 7,300
+73,GC-052,The Chariot of the Dawn,1,300,17.50,COMMON 7,300
+74,GC-053,The Lighter of Stars,1,300,17.50,COMMON 7,300
+75,GC-054,The Veiled Moon,1,300,17.50,COMMON 7,300
+76,GC-055,The Flash upon the Rings,1,300,17.50,COMMON 7,300
+77,GC-056,The Comet as a Youth,1,300,17.50,COMMON 7,300
+78,GC-057,The Dance of the Zodiac,1,300,17.50,COMMON 7,300
+79,GC-058,The Star in the Net,1,300,17.50,COMMON 7,300
+80,GC-059,The Exchange of the Hourglass,1,300,17.50,COMMON 7,300
+81,GC-060,The Stairway of Lanterns,1,300,17.50,COMMON 7,300
+82,GC-061,The Unrolled Heavens,1,300,17.50,COMMON 7,300
+83,GC-062,The Pale Horses of Morning,1,300,17.50,COMMON 7,300
+84,GC-063,The Taper of Heaven,1,300,17.50,COMMON 7,300
+85,GC-064,The Ewer of Silver Light,1,300,17.50,COMMON 7,300
+86,GC-065,The Golden Orb Aloft,1,300,17.50,COMMON 7,300
+87,GC-066,The Runner with Hair of Fire,1,300,17.50,COMMON 7,300
+88,GC-067,The Ring of Twelve,1,300,17.50,COMMON 7,300
+89,GC-068,The Fisherman of Heaven,1,300,17.50,COMMON 7,300
+90,GC-069,The Hourglass of Sun and Moon,1,300,17.50,COMMON 7,300
+91,GC-070,The Constellations Set Free,1,300,17.50,COMMON 7,300
+92,GC-071,The Triumph of Aurora,1,300,17.50,COMMON 7,300
+93,GC-072,The Apron of Unlit Stars,1,300,17.50,COMMON 7,300
+94,GC-073,The Pouring of Moonlight,1,300,17.50,COMMON 7,300
+95,GC-074,The Bridges of the Sphere,1,300,17.50,COMMON 7,300
+96,GC-075,The Fiery Messenger,1,300,17.50,COMMON 7,300
+97,GC-076,The Circle and the Crowned Bird,1,300,17.50,COMMON 7,300
+98,GC-077,The Catch of Light,1,300,17.50,COMMON 7,300
+99,GC-078,The Two Thrones of Heaven,1,300,17.50,COMMON 7,300
+100,GC-079,The Golden Map of Night,1,300,17.50,COMMON 7,300
+101,GC-080,Aurora and the Gilded Deck,1,300,17.50,COMMON 7,300
+102,GC-081,The Kindling of the Firmament,1,300,17.50,COMMON 7,300
+103,GC-082,Our Lady of the Silver Ewer,1,300,17.50,COMMON 7,300
+104,GC-083,The Scholars on the Rings,1,300,17.50,COMMON 7,300
+105,GC-084,The Youth Across the Vault,1,300,17.50,COMMON 7,300
+106,GC-085,The Netted Radiance,1,300,17.50,COMMON 7,300
+107,GC-086,The Hourglass at Dawn,1,300,17.50,COMMON 7,300
+108,GC-087,The Extinguishing of the Stars,1,300,17.50,COMMON 7,300
+109,GC-088,The Angel of the Taper,1,300,17.50,COMMON 7,300
+110,GC-089,The Moon's Silver Offering,1,300,17.50,COMMON 7,300
+111,GC-090,The Comet and the Crowned Pigeon,1,300,17.50,COMMON 7,300
+112,GC-091,The Fisher's Blinding Prize,1,300,17.50,COMMON 7,300
+113,GC-092,The Breaking of Night,1,300,17.50,COMMON 7,300
+114,GC-093,The First Stars Kindled,1,300,17.50,COMMON 7,300
+115,GC-094,The Blazing Course,1,300,17.50,COMMON 7,300
+116,GC-095,The Haul of Fallen Light,1,300,17.50,COMMON 7,300
+117,GC-096,The Coursers of Daybreak,1,300,17.50,COMMON 7,300
+118,GC-097,The Lamplighter of Heaven,1,300,17.50,COMMON 7,300
+119,GC-098,The Comet in Slate Light,1,300,17.50,COMMON 7,300
+120,GC-099,The Star Between Two Clouds,1,300,17.50,COMMON 7,300
+121,GC-100,The Cold Vault Alight,1,300,17.50,COMMON 7,300
+122,GC-101,The Ring of Crafts,1,300,17.50,COMMON 7,300
+123,GC-102,The Forging of a Star,1,300,17.50,COMMON 7,300
+124,GC-103,The Loom of Light,1,300,17.50,COMMON 7,300
+125,GC-104,The Mason of the Arch,1,300,17.50,COMMON 7,300
+126,GC-105,The Painter of Clouds,1,300,17.50,COMMON 7,300
+127,GC-106,The City in the Glass,1,300,17.50,COMMON 7,300
+128,GC-107,The Pages Rising Like Doves,1,300,17.50,COMMON 7,300
+129,GC-108,The Keel of the Crescent Moon,1,300,17.50,COMMON 7,300
+130,GC-109,The Pouring of the Bell,1,300,17.50,COMMON 7,300
+131,GC-110,The Clock with Hands of Sunbeams,1,300,17.50,COMMON 7,300
+132,GC-111,The Brotherhood of Makers,1,300,17.50,COMMON 7,300
+133,GC-112,The Sparks Become Birds,1,300,17.50,COMMON 7,300
+134,GC-113,The Weaving of the Dawn,1,300,17.50,COMMON 7,300
+135,GC-114,The Bucket of Golden Mortar,1,300,17.50,COMMON 7,300
+136,GC-115,The Sky Half Finished,1,300,17.50,COMMON 7,300
+137,GC-116,The Glassblower's Sphere,1,300,17.50,COMMON 7,300
+138,GC-117,The Press upon the Cloud,1,300,17.50,COMMON 7,300
+139,GC-118,The Celestial Shipwright,1,300,17.50,COMMON 7,300
+140,GC-119,The Bell Mould in the Clouds,1,300,17.50,COMMON 7,300
+141,GC-120,The Adjustment of the Hours,1,300,17.50,COMMON 7,300
+142,GC-121,The Crafts Joined Hand in Hand,1,300,17.50,COMMON 7,300
+143,GC-122,The Smith of the Clouds,1,300,17.50,COMMON 7,300
+144,GC-123,The Cloth of Morning Sky,1,300,17.50,COMMON 7,300
+145,GC-124,The Arch and the Flash,1,300,17.50,COMMON 7,300
+146,GC-125,The Underdrawing of Heaven,1,300,17.50,COMMON 7,300
+147,GC-126,The Breath That Built a City,1,300,17.50,COMMON 7,300
+148,GC-127,The Boat of the New Moon,1,300,17.50,COMMON 7,300
+149,GC-128,The Founder's Golden Light,1,300,17.50,COMMON 7,300
+150,GC-129,The Hours and the Golden Song,1,300,17.50,COMMON 7,300
+151,GC-130,The Guild of Heaven,1,300,17.50,COMMON 7,300
+152,GC-131,The Loom of Morning Light,1,300,17.50,COMMON 7,300
+153,GC-132,The Maker of Clouds,1,300,17.50,COMMON 7,300
+154,GC-133,The City in the Glass of Trades,1,300,17.50,COMMON 7,300
+155,GC-134,The Keel of the Crescent Moon of Trades,1,300,17.50,COMMON 7,300
+156,GC-135,The Casting of the Golden Bell,1,300,17.50,COMMON 7,300
+157,GC-136,The Ring of the Four Crafts,1,300,17.50,COMMON 7,300
+158,GC-137,The Weaver of Sunbeams,1,300,17.50,COMMON 7,300
+159,GC-138,The Painter of the Unfinished Sky,1,300,17.50,COMMON 7,300
+160,GC-139,The Glassblower's Vigil,1,300,17.50,COMMON 7,300
+161,GC-140,The Shipwright of Heaven,1,300,17.50,COMMON 7,300
+162,GC-141,The Founder's Molten Hymn,1,300,17.50,COMMON 7,300
+163,GC-142,The Concord of the Makers,1,300,17.50,COMMON 7,300
+164,GC-143,Allegory of the Woven Dawn,1,300,17.50,COMMON 7,300
+165,GC-144,The Brush That Builds Heaven,1,300,17.50,COMMON 7,300
+166,GC-145,The Sphere of the Hidden City,1,300,17.50,COMMON 7,300
+167,GC-146,The Vessel of the Moon,1,300,17.50,COMMON 7,300
+168,GC-147,The Circle of Joined Hands,1,300,17.50,COMMON 7,300
+169,GC-148,The Scaffold Among Clouds,1,300,17.50,COMMON 7,300
+170,GC-149,The Dance of the Guilds,1,300,17.50,COMMON 7,300
+171,GC-150,The Crowned Bird of the Cornice,1,300,17.50,COMMON 7,300
+172,GC-151,The Heart That Outweighs Gold,1,300,17.50,COMMON 7,300
+173,GC-152,The Cloak Become a Cloud,1,300,17.50,COMMON 7,300
+174,GC-153,The Bearer of the Broken Column,1,300,17.50,COMMON 7,300
+175,GC-154,The Pouring Across the Sky,1,300,17.50,COMMON 7,300
+176,GC-155,The Double-Faced Reader,1,300,17.50,COMMON 7,300
+177,GC-156,The Anchor Cast to Heaven,1,300,17.50,COMMON 7,300
+178,GC-157,The Lamp of the Kneeling Flame,1,300,17.50,COMMON 7,300
+179,GC-158,The Olive Wreath Descending,1,300,17.50,COMMON 7,300
+180,GC-159,The Rope of Storms,1,300,17.50,COMMON 7,300
+181,GC-160,The Emptied Cornucopia,1,300,17.50,COMMON 7,300
+182,GC-161,The Tilted Scales of Justice,1,300,17.50,COMMON 7,300
+183,GC-162,Our Lady of the Sheltering Mantle,1,300,17.50,COMMON 7,300
+184,GC-163,The Calm Beneath the Column,1,300,17.50,COMMON 7,300
+185,GC-164,Temperance of the Two Ewers,1,300,17.50,COMMON 7,300
+186,GC-165,Prudence and the Sleeping Serpent,1,300,17.50,COMMON 7,300
+187,GC-166,Hope's Ascending Anchor,1,300,17.50,COMMON 7,300
+188,GC-167,The Pilgrim's Lamp,1,300,17.50,COMMON 7,300
+189,GC-168,The Refused Crowns,1,300,17.50,COMMON 7,300
+190,GC-169,Patience Unbound by Light,1,300,17.50,COMMON 7,300
+191,GC-170,The Horn of Plenty Overturned,1,300,17.50,COMMON 7,300
+192,GC-171,Charity's Golden Canopy,1,300,17.50,COMMON 7,300
+193,GC-172,The Armoured Maiden's Burden,1,300,17.50,COMMON 7,300
+194,GC-173,The Water That Tames the Wine,1,300,17.50,COMMON 7,300
+195,GC-174,The Anchor Caught in Clouds,1,300,17.50,COMMON 7,300
+196,GC-175,The Flame That Prays,1,300,17.50,COMMON 7,300
+197,GC-176,Humility Among Fallen Gold,1,300,17.50,COMMON 7,300
+198,GC-177,The Fraying Tempest,1,300,17.50,COMMON 7,300
+199,GC-178,Generosity's Open Hands,1,300,17.50,COMMON 7,300
+200,GC-179,The Mother of Three Refuges,1,300,17.50,COMMON 7,300
+201,GC-180,The Unbowed Shoulder,1,300,17.50,COMMON 7,300
+202,GC-181,The Stream Between the Vessels,1,300,17.50,COMMON 7,300
+203,GC-182,The Upward Mooring,1,300,17.50,COMMON 7,300
+204,GC-183,Faith at the Amber Dawn,1,300,17.50,COMMON 7,300
+205,GC-184,The Plain Wreath of Glory,1,300,17.50,COMMON 7,300
+206,GC-185,The Stillness That Frays the Rope,1,300,17.50,COMMON 7,300
+207,GC-186,The Rain of Abundance,1,300,17.50,COMMON 7,300
+208,GC-187,The Shelter in the Storm of Light,1,300,17.50,COMMON 7,300
+209,GC-188,Allegory of Unbroken Strength,1,300,17.50,COMMON 7,300
+210,GC-189,The Golden Measure,1,300,17.50,COMMON 7,300
+211,GC-190,The Lantern in the Golden Burst,1,300,17.50,COMMON 7,300
+212,GC-191,The Crown She Would Not Take,1,300,17.50,COMMON 7,300
+213,GC-192,The Knotted Clouds Undone,1,300,17.50,COMMON 7,300
+214,GC-193,The Bounty Poured at Dawn,1,300,17.50,COMMON 7,300
+215,GC-194,Allegory of the Mingled Cup,1,300,17.50,COMMON 7,300
+216,GC-195,The Lamp Beneath the Opening Sky,1,300,17.50,COMMON 7,300
+217,GC-196,The Gilded Deck at Her Feet,1,300,17.50,COMMON 7,300
+218,GC-197,The Candle-Warm Devotion,1,300,17.50,COMMON 7,300
+219,GC-198,Humility at First Light,1,300,17.50,COMMON 7,300
+220,GC-199,The Little Kneeler of Light,1,300,17.50,COMMON 7,300
+221,GC-200,The Winged Coronation,1,300,17.50,COMMON 7,300
+222,GC-201,The Chest of Vanishing Gold,1,300,17.50,COMMON 7,300
+223,GC-202,The Feast Beyond the Torn Cloud,1,300,17.50,COMMON 7,300
+224,GC-203,The Staircase Into Nothing,1,300,17.50,COMMON 7,300
+225,GC-204,The Sword Become a Serpent,1,300,17.50,COMMON 7,300
+226,GC-205,The Sleeper on the Tapestry,1,300,17.50,COMMON 7,300
+227,GC-206,The Banquet of Smoke,1,300,17.50,COMMON 7,300
+228,GC-207,The Mirror of the Rose-Wreathed Skull,1,300,17.50,COMMON 7,300
+229,GC-208,The Gilded Apple's Secret,1,300,17.50,COMMON 7,300
+230,GC-209,The Procession of the Chained,1,300,17.50,COMMON 7,300
+231,GC-210,The Table on the Tilting Cloud,1,300,17.50,COMMON 7,300
+232,GC-211,Greed's Smoking Treasure,1,300,17.50,COMMON 7,300
+233,GC-212,Envy at the Rent in Heaven,1,300,17.50,COMMON 7,300
+234,GC-213,Pride's Ascent to Empty Air,1,300,17.50,COMMON 7,300
+235,GC-214,Wrath Turned Upon Itself,1,300,17.50,COMMON 7,300
+236,GC-215,The Unfinished Threads,1,300,17.50,COMMON 7,300
+237,GC-216,The Feast of Empty Dishes,1,300,17.50,COMMON 7,300
+238,GC-217,Vanity's True Reflection,1,300,17.50,COMMON 7,300
+239,GC-218,The Rotten Gift,1,300,17.50,COMMON 7,300
+240,GC-219,The Candle That Leads the Vices,1,300,17.50,COMMON 7,300
+241,GC-220,The Cards Sliding to the Abyss,1,300,17.50,COMMON 7,300
+242,GC-221,The Gold That Turns to Smoke,1,300,17.50,COMMON 7,300
+243,GC-222,The Green Watcher,1,300,17.50,COMMON 7,300
+244,GC-223,The Climb That Ends in Sky,1,300,17.50,COMMON 7,300
+245,GC-224,The Blade That Bites Its Master,1,300,17.50,COMMON 7,300
+246,GC-225,Sloth Amid Tugging Angels,1,300,17.50,COMMON 7,300
+247,GC-226,Gluttony's Vaporous Table,1,300,17.50,COMMON 7,300
+248,GC-227,The Skull Among Roses,1,300,17.50,COMMON 7,300
+249,GC-228,Deceit and the Telling Basin,1,300,17.50,COMMON 7,300
+250,GC-229,The Triumph of the Small Flame,1,300,17.50,COMMON 7,300
+251,GC-230,The Oblivious Wager,1,300,17.50,COMMON 7,300
+252,GC-231,The Miser at Daybreak,1,300,17.50,COMMON 7,300
+253,GC-232,The Hunger at the Window of Clouds,1,300,17.50,COMMON 7,300
+254,GC-233,The Crowned Climber,1,300,17.50,COMMON 7,300
+255,GC-234,The Serpent of the Raised Arm,1,300,17.50,COMMON 7,300
+256,GC-235,The Dream That Will Not Wake,1,300,17.50,COMMON 7,300
+257,GC-236,The Glass That Tells the Truth,1,300,17.50,COMMON 7,300
+258,GC-237,The Captives at Dawn,1,300,17.50,COMMON 7,300
+259,GC-238,The Hoard Dissolving,1,300,17.50,COMMON 7,300
+260,GC-239,The Uninvited Gaze,1,300,17.50,COMMON 7,300
+261,GC-240,The Last Step of Pride,1,300,17.50,COMMON 7,300
+262,GC-241,The Hooded Sleeper of Vices,1,300,17.50,COMMON 7,300
+263,GC-242,The March Beneath the Opening,1,300,17.50,COMMON 7,300
+264,GC-243,The Clutch of Empty Riches,1,300,17.50,COMMON 7,300
+265,GC-244,The Stair Without a Summit,1,300,17.50,COMMON 7,300
+266,GC-245,The Idle Loom's Repose,1,300,17.50,COMMON 7,300
+267,GC-246,The Little Light Before the Chained,1,300,17.50,COMMON 7,300
+268,GC-247,The Miser's Amber Hour,1,300,17.50,COMMON 7,300
+269,GC-248,The Slumber at Dawn,1,300,17.50,COMMON 7,300
+270,GC-249,Allegory of the Smoking Coffer,1,300,17.50,COMMON 7,300
+271,GC-250,The Fingers Full of Smoke,1,300,17.50,COMMON 7,300
+272,GC-251,The Maiden Trailing Flowers,1,300,17.50,COMMON 7,300
+273,GC-252,The Sickle Hung on a Sunbeam,1,300,17.50,COMMON 7,300
+274,GC-253,The Shaking of the Great Vine,1,300,17.50,COMMON 7,300
+275,GC-254,The Breath of Silver Frost,1,300,17.50,COMMON 7,300
+276,GC-255,The Dance Around the Changing Tree,1,300,17.50,COMMON 7,300
+277,GC-256,The Brazier on the Snowy Cloud,1,300,17.50,COMMON 7,300
+278,GC-257,The Serpent of the Twelve Months,1,300,17.50,COMMON 7,300
+279,GC-258,The Crowning of the Farmer,1,300,17.50,COMMON 7,300
+280,GC-259,The First Swallow Set Free,1,300,17.50,COMMON 7,300
+281,GC-260,Frost and Thaw at Wrestle,1,300,17.50,COMMON 7,300
+282,GC-261,The Maiden of the Rooted Garland,1,300,17.50,COMMON 7,300
+283,GC-262,The Sleeping Reaper of the Clouds,1,300,17.50,COMMON 7,300
+284,GC-263,The Shaking of the Great Vine of Seasons,1,300,17.50,COMMON 7,300
+285,GC-264,Old Winter Portrayed by a Putto,1,300,17.50,COMMON 7,300
+286,GC-265,The Round of the Four Seasons,1,300,17.50,COMMON 7,300
+287,GC-266,The Brazier on the Snowy Cloud of Seasons,1,300,17.50,COMMON 7,300
+288,GC-267,The Serpent of the Twelve Months of Seasons,1,300,17.50,COMMON 7,300
+289,GC-268,The Crowning of the Kneeling Farmer,1,300,17.50,COMMON 7,300
+290,GC-269,The First Swallow Set Free of Seasons,1,300,17.50,COMMON 7,300
+291,GC-270,The Wrestlers of Silver and Gold,1,300,17.50,COMMON 7,300
+292,GC-271,Spring Trailing Her Rope of Flowers,1,300,17.50,COMMON 7,300
+293,GC-272,The Sickle Hung upon a Sunbeam,1,300,17.50,COMMON 7,300
+294,GC-273,Allegory of the Falling Grapes,1,300,17.50,COMMON 7,300
+295,GC-274,The Frost-Breath and the Flash,1,300,17.50,COMMON 7,300
+296,GC-275,The Dance about the Changing Tree,1,300,17.50,COMMON 7,300
+297,GC-276,The Warming of Cold Hands,1,300,17.50,COMMON 7,300
+298,GC-277,The Year Bound in Iron Links,1,300,17.50,COMMON 7,300
+299,GC-278,The Wheat Crown Bestowed,1,300,17.50,COMMON 7,300
+300,GC-279,The Opening of the Gilded Cage,1,300,17.50,COMMON 7,300
+301,GC-280,The Contest of Frost and Thaw,1,300,17.50,COMMON 7,300
+302,GC-281,The Flowering Course of Spring,1,300,17.50,COMMON 7,300
+303,GC-282,Summer Asleep in the Floating Wheat,1,300,17.50,COMMON 7,300
+304,GC-283,The Vintage Below the Cloud Line,1,300,17.50,COMMON 7,300
+305,GC-284,The Hooded Companion of Winter,1,300,17.50,COMMON 7,300
+306,GC-285,The Tree That Flowers as They Pass,1,300,17.50,COMMON 7,300
+307,GC-286,Allegory of the Endless Year,1,300,17.50,COMMON 7,300
+308,GC-287,Harvest Rewarding Her Laborer,1,300,17.50,COMMON 7,300
+309,GC-288,The Swallow and the Golden Orb,1,300,17.50,COMMON 7,300
+310,GC-289,Frost and Thaw at Dawn,1,300,17.50,COMMON 7,300
+311,GC-290,Our Lady of the Running Blossom,1,300,17.50,COMMON 7,300
+312,GC-291,Autumn Casting Down Her Clusters,1,300,17.50,COMMON 7,300
+313,GC-292,Winter Breathing Lace upon the Sky,1,300,17.50,COMMON 7,300
+314,GC-293,The Ouroboros and the Gilded Deck,1,300,17.50,COMMON 7,300
+315,GC-294,The Churning of the Cold Clouds,1,300,17.50,COMMON 7,300
+316,GC-295,The Triumph of the Vintage,1,300,17.50,COMMON 7,300
+317,GC-296,The Old Man of the Silver Frost,1,300,17.50,COMMON 7,300
+318,GC-297,The Coiled Year by Candlelight,1,300,17.50,COMMON 7,300
+319,GC-298,Allegory of the Frozen Breath,1,300,17.50,COMMON 7,300
+320,GC-299,The Serpent Crowned in Red Light,1,300,17.50,COMMON 7,300
+321,GC-300,The Frost and the Golden Music,1,300,17.50,COMMON 7,300
+322,GC-301,The Urn That Becomes a Waterfall,1,300,17.50,COMMON 7,300
+323,GC-302,The Phoenix-Crowned Bearer of Flame,1,300,17.50,COMMON 7,300
+324,GC-303,The Combing of the Winds,1,300,17.50,COMMON 7,300
+325,GC-304,The Giantess of Hills and Orchards,1,300,17.50,COMMON 7,300
+326,GC-305,The Keeper of the Sack of Storms,1,300,17.50,COMMON 7,300
+327,GC-306,The Compass of the Four Elements,1,300,17.50,COMMON 7,300
+328,GC-307,The Staircase of Silver Fish,1,300,17.50,COMMON 7,300
+329,GC-308,The Drawn Bow of Lightning,1,300,17.50,COMMON 7,300
+330,GC-309,The Salamander in the Roses,1,300,17.50,COMMON 7,300
+331,GC-310,The Shearing of the Clouds,1,300,17.50,COMMON 7,300
+332,GC-311,The River God's Leaping Fish,1,300,17.50,COMMON 7,300
+333,GC-312,The Small Sun in Her Palm,1,300,17.50,COMMON 7,300
+334,GC-313,Earth Reclining as a Landscape,1,300,17.50,COMMON 7,300
+335,GC-314,The Haloed Holder of Tempests,1,300,17.50,COMMON 7,300
+336,GC-315,The Gilded Rose of the World,1,300,17.50,COMMON 7,300
+337,GC-316,The Spiral Stair of Water,1,300,17.50,COMMON 7,300
+338,GC-317,The Arrow Not Yet Loosed,1,300,17.50,COMMON 7,300
+339,GC-318,The Sleeping Flame at Dawn,1,300,17.50,COMMON 7,300
+340,GC-319,The Fleece of Heaven,1,300,17.50,COMMON 7,300
+341,GC-320,Ecstasy of the Tamed Fire,1,300,17.50,COMMON 7,300
+342,GC-321,The Body That Is a Country,1,300,17.50,COMMON 7,300
+343,GC-322,The Escaping Spirals of Storm,1,300,17.50,COMMON 7,300
+344,GC-323,The Four Signs at the Corners,1,300,17.50,COMMON 7,300
+345,GC-324,The Halo of Golden Mist,1,300,17.50,COMMON 7,300
+346,GC-325,The Storm Spirit's Golden Bow,1,300,17.50,COMMON 7,300
+347,GC-326,The Nest of Unburnt Roses,1,300,17.50,COMMON 7,300
+348,GC-327,The Red Thread among the Fleece,1,300,17.50,COMMON 7,300
+349,GC-328,Our Lady of the Quiet Flame,1,300,17.50,COMMON 7,300
+350,GC-329,Earth and the Iron Garland,1,300,17.50,COMMON 7,300
+351,GC-330,The Striving God of Winds,1,300,17.50,COMMON 7,300
+352,GC-331,Allegory of the Elemental Compass,1,300,17.50,COMMON 7,300
+353,GC-332,The Climbing of the Waterspout,1,300,17.50,COMMON 7,300
+354,GC-333,The Archer of the Thunderhead,1,300,17.50,COMMON 7,300
+355,GC-334,The Slumber of Living Fire,1,300,17.50,COMMON 7,300
+356,GC-335,The Winged Shepherds of the Sky,1,300,17.50,COMMON 7,300
+357,GC-336,The Tempest Fenced with Iron,1,300,17.50,COMMON 7,300
+358,GC-337,The Elements at Their Stations,1,300,17.50,COMMON 7,300
+359,GC-338,The Fish That Climb to Heaven,1,300,17.50,COMMON 7,300
+360,GC-339,The Bowman and the Putto's Flash,1,300,17.50,COMMON 7,300
+361,GC-340,The Rose-Cradled Salamander,1,300,17.50,COMMON 7,300
+362,GC-341,The Harvest of the Fleece,1,300,17.50,COMMON 7,300
+363,GC-342,The Serene Ship Below the Storm,1,300,17.50,COMMON 7,300
+364,GC-343,The Concord of the Four Elements,1,300,17.50,COMMON 7,300
+365,GC-344,The Golden Bow Bent in Glory,1,300,17.50,COMMON 7,300
+366,GC-345,The Shorn Flock of Clouds,1,300,17.50,COMMON 7,300
+367,GC-346,The Wind-God Straining at Dawn,1,300,17.50,COMMON 7,300
+368,GC-347,The Archer of the Amber Dawn,1,300,17.50,COMMON 7,300
+369,GC-348,The Bow Warmed by Candlelight,1,300,17.50,COMMON 7,300
+370,GC-349,The Archer's Gilded Serenade,1,300,17.50,COMMON 7,300
+371,GC-350,The Cold Light of the Drawn Bow,1,300,17.50,COMMON 7,300
+372,GC-351,The Lyre Strung with Light,1,300,17.50,COMMON 7,300
+373,GC-352,The Book Whose Pages Are Clouds,1,300,17.50,COMMON 7,300
+374,GC-353,The Leap Between Two Clouds,1,300,17.50,COMMON 7,300
+375,GC-354,The Mask That Weeps into Gold,1,300,17.50,COMMON 7,300
+376,GC-355,The Laughing Mask Set Loose,1,300,17.50,COMMON 7,300
+377,GC-356,The Sphere of Constellations,1,300,17.50,COMMON 7,300
+378,GC-357,The Verse That Writes Itself,1,300,17.50,COMMON 7,300
+379,GC-358,The Finger That Stills the Storm,1,300,17.50,COMMON 7,300
+380,GC-359,The Ascending Spiral of Nine,1,300,17.50,COMMON 7,300
+381,GC-360,The Viol with the Sleeping Scroll,1,300,17.50,COMMON 7,300
+382,GC-361,The Notes That Became Birds,1,300,17.50,COMMON 7,300
+383,GC-362,The Historian's Misted Halo,1,300,17.50,COMMON 7,300
+384,GC-363,The Arc of the Dancer,1,300,17.50,COMMON 7,300
+385,GC-364,The Weeping Mask Beheld,1,300,17.50,COMMON 7,300
+386,GC-365,The Hooded Witness of Laughter,1,300,17.50,COMMON 7,300
+387,GC-366,The Muse within the Starry Globe,1,300,17.50,COMMON 7,300
+388,GC-367,The Sleeping Poet's Golden Letters,1,300,17.50,COMMON 7,300
+389,GC-368,The Lightning Paused Mid-Fork,1,300,17.50,COMMON 7,300
+390,GC-369,The Nine Rising toward the Light,1,300,17.50,COMMON 7,300
+391,GC-370,The Tuning of the Carved Sleeper,1,300,17.50,COMMON 7,300
+392,GC-371,The Laurel-Crowned Player of Beams,1,300,17.50,COMMON 7,300
+393,GC-372,History Writing the Sky,1,300,17.50,COMMON 7,300
+394,GC-373,The Muse Mid-Leap,1,300,17.50,COMMON 7,300
+395,GC-374,The Gilded Cup of Tears,1,300,17.50,COMMON 7,300
+396,GC-375,Comedy among the Startled,1,300,17.50,COMMON 7,300
+397,GC-376,The Cold Glass of the Heavens,1,300,17.50,COMMON 7,300
+398,GC-377,The Desk upon the Cloud,1,300,17.50,COMMON 7,300
+399,GC-378,Music Commanding the Tempest,1,300,17.50,COMMON 7,300
+400,GC-379,The Spiral Veined with Red Light,1,300,17.50,COMMON 7,300
+401,GC-380,The Dancer of the Amber Morning,1,300,17.50,COMMON 7,300
+402,GC-381,Tragedy and the Crowned Pigeon,1,300,17.50,COMMON 7,300
+403,GC-382,The Mask That Floats Up Laughing,1,300,17.50,COMMON 7,300
+404,GC-383,Astronomy in Her Crystal Sphere,1,300,17.50,COMMON 7,300
+405,GC-384,The Poet and the Crowned Pigeon,1,300,17.50,COMMON 7,300
+406,GC-385,The Hush Before the Thunder,1,300,17.50,COMMON 7,300
+407,GC-386,The Muses Seen from Below,1,300,17.50,COMMON 7,300
+408,GC-387,The Drapery of the Finished Leap,1,300,17.50,COMMON 7,300
+409,GC-388,Allegory of the Weeping Mask,1,300,17.50,COMMON 7,300
+410,GC-389,The Triumph of Laughter,1,300,17.50,COMMON 7,300
+411,GC-390,The Star-Bound Muse at Dawn,1,300,17.50,COMMON 7,300
+412,GC-391,The Verse That Writes Itself of Muses,1,300,17.50,COMMON 7,300
+413,GC-392,The Spiral of the Nine,1,300,17.50,COMMON 7,300
+414,GC-393,The Leap Between Two Clouds of Muses,1,300,17.50,COMMON 7,300
+415,GC-394,The Mask That Weeps,1,300,17.50,COMMON 7,300
+416,GC-395,The Sleeping Poet's Gold,1,300,17.50,COMMON 7,300
+417,GC-396,The Nine Ascending,1,300,17.50,COMMON 7,300
+418,GC-397,Allegory of the Dancer's Arc,1,300,17.50,COMMON 7,300
+419,GC-398,The Ladder of the Muses,1,300,17.50,COMMON 7,300
+420,GC-399,Chorus Rising to the Light,1,300,17.50,COMMON 7,300
+421,GC-400,The Muses Surprised by Light,1,300,17.50,COMMON 7,300
+422,GC-401,The Ship of Winged Winds,1,300,17.50,COMMON 7,300
+423,GC-402,The Bridge of Light,1,300,17.50,COMMON 7,300
+424,GC-403,The Anchor from Heaven,1,300,17.50,COMMON 7,300
+425,GC-404,The Beacon Above the Clouds,1,300,17.50,COMMON 7,300
+426,GC-405,The Cartographer of Clouds,1,300,17.50,COMMON 7,300
+427,GC-406,The Ferryman of Dawn,1,300,17.50,COMMON 7,300
+428,GC-407,The Return of the Voyager,1,300,17.50,COMMON 7,300
+429,GC-408,The Silver Fish Pointing Home,1,300,17.50,COMMON 7,300
+430,GC-409,The Bridled Storm,1,300,17.50,COMMON 7,300
+431,GC-410,Hauling Down the Sun,1,300,17.50,COMMON 7,300
+432,GC-411,The Gilded Barque Aloft,1,300,17.50,COMMON 7,300
+433,GC-412,The Pilgrim Between Storms,1,300,17.50,COMMON 7,300
+434,GC-413,Hope on a Golden Chain,1,300,17.50,COMMON 7,300
+435,GC-414,The Lighthouse of Pale Heaven,1,300,17.50,COMMON 7,300
+436,GC-415,The Balloon of the Mapmaker,1,300,17.50,COMMON 7,300
+437,GC-416,The Barge of Souls,1,300,17.50,COMMON 7,300
+438,GC-417,The Embrace at the Threshold,1,300,17.50,COMMON 7,300
+439,GC-418,The Compass of the Dawn,1,300,17.50,COMMON 7,300
+440,GC-419,The Laughing Tamer,1,300,17.50,COMMON 7,300
+441,GC-420,The Hawsers of Gold,1,300,17.50,COMMON 7,300
+442,GC-421,Angels Filling the Sails,1,300,17.50,COMMON 7,300
+443,GC-422,The Staff and the Thunderheads,1,300,17.50,COMMON 7,300
+444,GC-423,The Raft Beneath the Chain,1,300,17.50,COMMON 7,300
+445,GC-424,Charting the Islands of Dawn,1,300,17.50,COMMON 7,300
+446,GC-425,Crossing the Banks of Cumulus,1,300,17.50,COMMON 7,300
+447,GC-426,The Boat Dissolving to Mist,1,300,17.50,COMMON 7,300
+448,GC-427,The Needle That Leapt,1,300,17.50,COMMON 7,300
+449,GC-428,The Monster Made Gentle,1,300,17.50,COMMON 7,300
+450,GC-429,The Sun Brought to Harbour,1,300,17.50,COMMON 7,300
+451,GC-430,The Crowned Pigeon's Voyage,1,300,17.50,COMMON 7,300
+452,GC-431,The Mapmaker's Gilded Ascent,1,300,17.50,COMMON 7,300
+453,GC-432,Homecoming Beneath the Opening Sky,1,300,17.50,COMMON 7,300
+454,GC-433,The Rose of All Winds,1,300,17.50,COMMON 7,300
+455,GC-434,The Youth and the Tempest,1,300,17.50,COMMON 7,300
+456,GC-435,The Lowering of the Sun,1,300,17.50,COMMON 7,300
+457,GC-436,The Vessel of the Clouds,1,300,17.50,COMMON 7,300
+458,GC-437,The Atlas of Open Sky,1,300,17.50,COMMON 7,300
+459,GC-438,The Wanderer Home at Dawn,1,300,17.50,COMMON 7,300
+460,GC-439,The Rose That Sings,1,300,17.50,COMMON 7,300
+461,GC-440,The Serpent in Crimson Light,1,300,17.50,COMMON 7,300
+462,GC-441,Sunset Drawn by Ropes,1,300,17.50,COMMON 7,300
+463,GC-442,The Ship Borne by Blessing,1,300,17.50,COMMON 7,300
+464,GC-443,The Mapper of Silver Isles,1,300,17.50,COMMON 7,300
+465,GC-444,The Fish That Knows the Way,1,300,17.50,COMMON 7,300
+466,GC-445,The Storm Beast Subdued,1,300,17.50,COMMON 7,300
+467,GC-446,The Sailors' Evening Labour,1,300,17.50,COMMON 7,300
+468,GC-447,The Ship of the Golden Mist,1,300,17.50,COMMON 7,300
+469,GC-448,The Mariner's Living Rose,1,300,17.50,COMMON 7,300
+470,GC-449,The Last Haul of Day,1,300,17.50,COMMON 7,300
+471,GC-450,The Dawn Flotilla,1,300,17.50,COMMON 7,300
+472,GC-451,The Rainbow Table,1,300,17.50,COMMON 7,300
+473,GC-452,The Wine That Falls Upward,1,300,17.50,COMMON 7,300
+474,GC-453,The Balcony of Musicians,1,300,17.50,COMMON 7,300
+475,GC-454,The Breaking of the Loaf,1,300,17.50,COMMON 7,300
+476,GC-455,The Toast of Gilded Cups,1,300,17.50,COMMON 7,300
+477,GC-456,The Empty Chair Garlanded,1,300,17.50,COMMON 7,300
+478,GC-457,The Dog of White Mist,1,300,17.50,COMMON 7,300
+479,GC-458,The Pie of Living Song,1,300,17.50,COMMON 7,300
+480,GC-459,The Last Guest Asleep,1,300,17.50,COMMON 7,300
+481,GC-460,The Grace Before the Feast,1,300,17.50,COMMON 7,300
+482,GC-461,The Wedding in the Clouds,1,300,17.50,COMMON 7,300
+483,GC-462,The Cupbearer of the Higher Cloud,1,300,17.50,COMMON 7,300
+484,GC-463,Music for the Cloud Dancers,1,300,17.50,COMMON 7,300
+485,GC-464,Bread Across the Open Sky,1,300,17.50,COMMON 7,300
+486,GC-465,The Ring of Raised Cups,1,300,17.50,COMMON 7,300
+487,GC-466,The Laurel for the Absent,1,300,17.50,COMMON 7,300
+488,GC-467,Sweetmeats Beneath the Table,1,300,17.50,COMMON 7,300
+489,GC-468,The Songbirds Set Free,1,300,17.50,COMMON 7,300
+490,GC-469,Dawn Over the Overturned Cups,1,300,17.50,COMMON 7,300
+491,GC-470,The One Who Peeked,1,300,17.50,COMMON 7,300
+492,GC-471,The Feast of Impatient Angels,1,300,17.50,COMMON 7,300
+493,GC-472,The Upward Libation,1,300,17.50,COMMON 7,300
+494,GC-473,The Consort Above the Dance,1,300,17.50,COMMON 7,300
+495,GC-474,The Loaf of Many Hands,1,300,17.50,COMMON 7,300
+496,GC-475,The Beam Among the Cups,1,300,17.50,COMMON 7,300
+497,GC-476,The Place Kept in Gold,1,300,17.50,COMMON 7,300
+498,GC-477,The Children Under the Feast,1,300,17.50,COMMON 7,300
+499,GC-478,The Ascent from the Pie,1,300,17.50,COMMON 7,300
+500,GC-479,The Sleeper Among the Cups,1,300,17.50,COMMON 7,300
+501,GC-480,Every Head Bowed but One,1,300,17.50,COMMON 7,300
+502,GC-481,The Bride's Ring of Clouds,1,300,17.50,COMMON 7,300
+503,GC-482,Wine Rising to Heaven,1,300,17.50,COMMON 7,300
+504,GC-483,The Players Caught by Light,1,300,17.50,COMMON 7,300
+505,GC-484,The Bread Between Heavens,1,300,17.50,COMMON 7,300
+506,GC-485,The Toast in Cool Silver,1,300,17.50,COMMON 7,300
+507,GC-486,The Chair of the Awaited Guest,1,300,17.50,COMMON 7,300
+508,GC-487,The Secret Sharers,1,300,17.50,COMMON 7,300
+509,GC-488,The Spiral of Songbirds,1,300,17.50,COMMON 7,300
+510,GC-489,The Revel's Quiet End,1,300,17.50,COMMON 7,300
+511,GC-490,The Blessing and the Glance,1,300,17.50,COMMON 7,300
+512,GC-491,The Banquet of Seven Colours,1,300,17.50,COMMON 7,300
+513,GC-492,The Miracle of the Cup,1,300,17.50,COMMON 7,300
+514,GC-493,The Loaf and the Crimson Line,1,300,17.50,COMMON 7,300
+515,GC-494,The Stolen Sweets in Shadow,1,300,17.50,COMMON 7,300
+516,GC-495,Songbirds Through the Fence,1,300,17.50,COMMON 7,300
+517,GC-496,The Morning After the Feast,1,300,17.50,COMMON 7,300
+518,GC-497,The Witnessed Breaking of Bread,1,300,17.50,COMMON 7,300
+519,GC-498,The Mist Hound's Portion,1,300,17.50,COMMON 7,300
+520,GC-499,The Birds Toward the Vault,1,300,17.50,COMMON 7,300
+521,GC-500,The Dawn Chorus Released,1,300,17.50,COMMON 7,300
+522,GC-R01,The Midnight Vault,2,25,52.50,RARITY 10,25
+523,GC-R02,The Marble Procession,2,25,52.50,RARITY 10,25
+524,GC-R03,Fortuna on the Field of Gold,2,25,52.50,RARITY 10,25
+525,GC-R04,The Wheel of a Thousand Tiles,2,25,52.50,RARITY 10,25
+526,GC-R05,The Trumpeter in Burning Glass,2,25,52.50,RARITY 10,25
+527,GC-R06,The Hourglass Study in Red,2,25,52.50,RARITY 10,25
+528,GC-R07,The Voyage in Hardstone,2,25,52.50,RARITY 10,25
+529,GC-R08,The Woven Choir,2,25,52.50,RARITY 10,25
+530,GC-R09,The Feast That Fire Spared,2,25,52.50,RARITY 10,25
+531,GC-R10,The Muse Beneath the Frost,2,25,52.50,RARITY 10,25
+532,GC-R11,The Zodiac Cut in Gold,2,25,52.50,RARITY 10,25
+533,GC-R12,The Deep Blue of Hope,2,25,52.50,RARITY 10,25
+534,GC-R13,Charity of a Thousand Names,2,25,52.50,RARITY 10,25
+535,GC-R14,The Restorer's Confession,2,25,52.50,RARITY 10,25
+536,GC-R15,The Mirror of the Chapel,2,25,52.50,RARITY 10,25
+537,GC-R16,The Eye of Heaven,2,25,52.50,RARITY 10,25
+538,GC-R17,The Wind God's Keystone,2,25,52.50,RARITY 10,25
+539,GC-R18,The Painter's Own Face,2,25,52.50,RARITY 10,25
+540,GC-R19,The Weight of Heaven,2,25,52.50,RARITY 10,25
+541,GC-R20,Alone in Colour and Gold,2,25,52.50,RARITY 10,25

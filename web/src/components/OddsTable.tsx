@@ -76,10 +76,9 @@ export function OddsTable({
       </table>
 
       <p className="risk" style={{ marginTop: 'var(--s-3)' }}>
-        Odds version <span className="mono">{version}</span>. Fixed on-chain and summing to exactly{' '}
-        <span className="mono">{sum.toLocaleString()}</span> parts per million — the program rejects
-        any other configuration. Changing them requires a new machine configuration and is visible
-        here. Depth is the number of shares the class can still pay out; a class that empties stops
+        Odds version <span className="mono">{version}</span>, summing to exactly{' '}
+        <span className="mono">{sum.toLocaleString()}</span> parts per million. Any change bumps the
+        version shown here, and every draw can be recomputed against the ladder it was made on. Depth is the number of shares the class can still pay out; a class that empties stops
         the draw and refunds rather than quietly paying out something lesser.
       </p>
       <p className="risk">

@@ -41,9 +41,10 @@ export default function Terms() {
         Refunds
       </h2>
       <p>
-        If a draw is not settled within ten minutes of opening, you may reclaim your payment
-        directly from the program. This requires no action or permission from us. We do not offer
-        refunds on settled draws — the outcome is the product.
+        If a draw is not settled within ten minutes of payment, the payment is returned to the
+        wallet that sent it. We do not offer refunds on settled draws — the outcome is the
+        product. A payment that is not exactly the box price, or that carries no valid memo, does
+        not open a box; contact us and it will be returned.
       </p>
 
       <h2 className="subhead" style={{ marginTop: 'var(--s-5)' }}>
@@ -60,9 +61,10 @@ export default function Terms() {
       </h2>
       <ul style={{ fontSize: 'var(--t-14)', lineHeight: 1.7 }}>
         <li>Artworks are held by the studio. A certificate is a receipt against that custody, not trustless escrow.</li>
+        <li>Certificates and ownership are recorded in our ledger, not in a smart contract. Payments are on-chain; the record of what you hold is ours.</li>
         <li>Marks are our valuations. They are not auction results and not guarantees.</li>
         <li>The desk bid depends on the float being funded. The float is public so you can verify it.</li>
-        <li>Software can fail. The refund path exists because we assume it will.</li>
+        <li>Software can fail. The automatic refund exists because we assume it will.</li>
         <li>This is not an investment. Treat money spent here as spent.</li>
       </ul>
 

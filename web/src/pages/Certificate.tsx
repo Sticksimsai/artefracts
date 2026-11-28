@@ -1,16 +1,15 @@
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { useWallet } from '@solana/wallet-adapter-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { api, useCertificate, useDeskQuote } from '../lib/api';
-import { buildTx, claimRedemptionIx } from '../lib/program';
+import { signAction } from '../lib/pay';
 
 export default function Certificate() {
   const { certId } = useParams<{ certId: string }>();
   const cert = useCertificate(certId);
   const quote = useDeskQuote(cert.data?.certId);
-  const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, signMessage } = useWallet();
 
   const [action, setAction] = useState<{ kind: 'none' | 'claiming' | 'selling'; message?: string }>({
     kind: 'none',
@@ -30,28 +29,24 @@ export default function Certificate() {
   const c = cert.data;
   const mine = Boolean(publicKey && c && c.owner === publicKey.toBase58());
 
+  const NO_SIGN = 'This wallet cannot sign messages. Use Phantom or Solflare.';
+
   /**
-   * Claiming is two steps, in this order, and the order is the point: the
-   * certificate locks on-chain first, then we take the order. Locking at
-   * dispatch instead would let someone order a card and sell the certificate to
-   * the desk while it was being printed.
+   * Claiming locks the certificate and takes the order in one step on the
+   * server. Locking at dispatch instead would let someone order a card and
+   * sell the certificate to the desk while it was being printed.
    */
   async function claim() {
     if (!publicKey || !c) return;
+    if (!signMessage) return setAction({ kind: 'none', message: NO_SIGN });
     try {
-      setAction({ kind: 'claiming', message: 'Locking the certificate to its card…' });
-      const tx = await buildTx(connection, publicKey, [
-        claimRedemptionIx({ owner: publicKey, certId: BigInt(c.certId) }),
-      ]);
-      const sig = await sendTransaction(tx, connection);
-      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-      await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed');
-
-      setAction({ kind: 'claiming', message: 'Locked. Placing your order…' });
+      setAction({ kind: 'claiming', message: 'Sign the message in your wallet. It costs nothing.' });
+      const signed = await signAction(signMessage, 'claim', c.certId);
+      setAction({ kind: 'claiming', message: 'Locking the certificate and placing your order…' });
       const order = await api.post<{ orderNo: number }>('/redeem', {
         certId: c.certId,
         owner: publicKey.toBase58(),
-        lockSig: sig,
+        ...signed,
         address: {
           ...form,
           line2: form.line2 || undefined,
@@ -71,13 +66,15 @@ export default function Certificate() {
 
   async function sell() {
     if (!publicKey || !c) return;
+    if (!signMessage) return setAction({ kind: 'none', message: NO_SIGN });
     try {
+      setAction({ kind: 'selling', message: 'Sign the message in your wallet. It costs nothing.' });
+      const signed = await signAction(signMessage, 'sell', c.certId);
       setAction({ kind: 'selling', message: 'The desk is paying…' });
       const r = await api.post<{ paid: string }>('/desk/sell', {
         certId: c.certId,
         seller: publicKey.toBase58(),
-        // The desk pays into the seller's USDC account.
-        sellerUsdc: (await import('../lib/program')).buyerUsdc(publicKey).toBase58(),
+        ...signed,
       });
       setAction({ kind: 'none', message: `Sold. $${r.paid} is in your wallet.` });
       cert.refetch();
@@ -154,12 +151,6 @@ export default function Certificate() {
                 <td className="dim">Holder</td>
                 <td className="num" style={{ fontSize: 'var(--t-12)' }}>
                   {c.owner.slice(0, 6)}…{c.owner.slice(-6)}
-                </td>
-              </tr>
-              <tr>
-                <td className="dim">On-chain record</td>
-                <td className="num" style={{ fontSize: 'var(--t-12)' }}>
-                  {c.onChain.verified ? 'verified' : 'not found'}
                 </td>
               </tr>
             </tbody>
@@ -253,9 +244,9 @@ export default function Certificate() {
                     Lock and order
                   </button>
                   <p className="risk">
-                    Signing locks the certificate on-chain before the order is taken. That ordering
-                    is deliberate — otherwise a card could be printed for a certificate that had
-                    already been sold.
+                    You sign a message, not a transaction — it costs nothing. The certificate locks
+                    the moment the order is taken, so a card can never be printed for a certificate
+                    that has since been sold.
                   </p>
                 </div>
               )}

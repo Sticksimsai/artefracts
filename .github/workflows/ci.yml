@@ -29,6 +29,18 @@ jobs:
   backend:
     name: backend
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: artefracts
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/artefracts
+      ALLOW_DESTRUCTIVE_TESTS: '1'
     defaults:
       run:
         working-directory: backend
@@ -42,9 +54,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      # Cross-language check: the TypeScript outcome derivation must agree
-      # with the Rust program on every committed vector. Two copies of a
-      # consensus-critical function is only acceptable because this runs.
+      - run: npm run db:push
+      # Outcome vectors shared with the Rust implementation, wallet-signature
+      # checks, and settlement against a real Postgres.
       - run: npm test
 
   web:

@@ -67,9 +67,8 @@ export default function Tap() {
           </p>
 
           <p className="risk" style={{ marginTop: 'var(--s-4)' }}>
-            The chip points at an on-chain record, so the card and the certificate check each
-            other. Once a certificate is claimed it can never be transferred again — the record and
-            the object cannot separate.
+            The chip points at the certificate's record, so the card and the certificate check each
+            other. Once a certificate is claimed it is locked to the card for good.
           </p>
         </>
       )}

@@ -1,10 +1,9 @@
 import { desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 
-import { decodeCertificate, usd } from '../../chain/accounts.js';
-import { fetchAccount, pdas } from '../../chain/solana.js';
 import { db } from '../../db/client.js';
 import { artworks, certificates, redemptions } from '../../db/schema.js';
+import { usd } from '../../services/money.js';
 import { TIER_NAMES } from './public.js';
 
 export async function registerCertificateRoutes(app: FastifyInstance): Promise<void> {
@@ -67,7 +66,7 @@ export async function registerCertificateRoutes(app: FastifyInstance): Promise<v
     };
   });
 
-  /** One certificate — the `/c/{certId}` page. Reads chain state, not just the cache. */
+  /** One certificate — the `/c/{certId}` page. */
   app.get('/certificates/:certId', async (req) => {
     const certId = Number((req.params as { certId: string }).certId);
     if (!Number.isInteger(certId) || certId < 1) {
@@ -82,9 +81,6 @@ export async function registerCertificateRoutes(app: FastifyInstance): Promise<v
       .innerJoin(artworks, eq(certificates.artworkId, artworks.artworkId))
       .where(eq(certificates.certId, certId));
     if (!row) throw Object.assign(new Error('no such certificate'), { statusCode: 404 });
-
-    const [certPda] = pdas.certificate(BigInt(certId));
-    const onChain = await fetchAccount(certPda, decodeCertificate);
 
     const [order] = await db
       .select({ orderNo: redemptions.orderNo, status: redemptions.status })
@@ -104,24 +100,20 @@ export async function registerCertificateRoutes(app: FastifyInstance): Promise<v
       grade: art.grade,
       serial: cert.serial,
       editionCap: art.editionCap,
-      owner: onChain?.owner.toBase58() ?? cert.owner,
+      owner: cert.owner,
       shares: cert.shares,
       mark: usd(art.markBase),
       deskBid: usd((art.markBase * 80n) / 100n),
       mintValue: usd(cert.mintValueBase),
       /** Soulbound once claimed: provenance only means something if the record
        *  and the object cannot separate. */
-      redeemed: onChain?.redeemed ?? cert.redeemed,
-      sellable: !(onChain?.redeemed ?? cert.redeemed),
+      redeemed: cert.redeemed,
+      sellable: !cert.redeemed,
       drawId: cert.drawId,
       mintedAt: cert.mintedAt,
       slabUrl: art.slabUrl,
       imageUrl: art.imageUrl,
-      pda: certPda.toBase58(),
       order: order ?? null,
-      onChain: onChain
-        ? { verified: true, mintValue: usd(onChain.mintValue), serial: onChain.serial }
-        : { verified: false },
     };
   });
 
@@ -198,7 +190,7 @@ export async function registerCertificateRoutes(app: FastifyInstance): Promise<v
       editionCap: art.editionCap,
       owner: `${match.owner.slice(0, 4)}…${match.owner.slice(-4)}`,
       redeemed: match.redeemed,
-      /** A chip that proves itself: the tap resolves to the on-chain record,
+      /** A chip that proves itself: the tap resolves to the certificate record,
        *  so the card and the certificate check each other. */
       verifyAt: `${process.env.PUBLIC_BASE_URL ?? 'https://artefracts.com'}/c/${match.certId}`,
     };
