@@ -63,11 +63,10 @@ services:
         name: Cache-Control
         value: public, max-age=31536000, immutable
     envVars:
+      # The API's public https URL. Not `fromService: hostport` — that is the
+      # private-network address, which a browser cannot reach.
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: artefracts-api
-          property: hostport
+        sync: false
       - key: VITE_SOLANA_CLUSTER
         value: mainnet-beta
       # A separate, origin-restricted RPC key from the settler's. This one is
