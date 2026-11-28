@@ -1,0 +1,33 @@
+[package]
+name = "artefracts"
+version = "0.1.0"
+description = "Artefracts — gacha machine for fractional art, on Solana"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "artefracts"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+# Declared so `cargo clippy -- -D warnings` is a meaningful gate. Anchor's
+# macros expand to `cfg(feature = "anchor-debug")` and friends; without these
+# every build is noisy with unexpected-cfg warnings and the gate stops
+# catching anything real.
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[lints.rust]
+# `target_os = "solana"` is the BPF target, which the host toolchain does not
+# know about. Same reasoning as above.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dependencies]
+anchor-lang = { version = "0.31.3", features = ["init-if-needed"] }
+anchor-spl = "0.31.3"

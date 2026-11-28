@@ -1,0 +1,24 @@
+# Rust / Anchor
+target/
+.anchor/
+test-ledger/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets. The seed root is the crown jewel: anyone holding it ahead of the
+# cursor can predict every pending draw.
+.env
+.env.*
+!.env.example
+keys/
+*.pem
+seed-root*
+!docs/**
+
+# Local
+.DS_Store
+*.log
+.vite/

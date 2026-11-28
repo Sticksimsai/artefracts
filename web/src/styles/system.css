@@ -1,0 +1,571 @@
+/*
+ * ARTEFRACTS — design system.
+ * ===========================
+ *
+ * The visual world is the artefact and the fracture. The name is artefact +
+ * fraction: a whole work breaks into facets and you hold one facet that still
+ * shows the whole. Around that, the register is institutional — exhibition
+ * signage, auction catalogue lot numbers, condition reports, brass hardware.
+ * Restrained, expensive, quiet.
+ *
+ * No gradients. No glassmorphism. No purple, no neon, no glow. No rounded pill
+ * buttons. No shadows except one tight shadow on the lit facet during a reveal.
+ *
+ * The ground is ink, not cream. The spec was written cream-first; the product
+ * moved to a dark ground because the work is lit like a vitrine rather than hung
+ * on a wall, and brass reads as brass against ink where it reads as mud against
+ * cream.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+@font-face {
+  font-family: 'Mogilte';
+  src:
+    url('/fonts/Mogilte.woff2') format('woff2'),
+    url('/fonts/Mogilte.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Read off the Artefracts mark: warm brass on cream. */
+  --ink: #14130f;
+  --ink-raised: #1c1a15;
+  --ink-case: #211e18;
+  --cream: #f7f3e7;
+  --paper: #fffdf6;
+  --brass: #9c8460;
+  --brass-lit: #c9a96e;
+  --stone: #e4dcc8;
+  --lot: #9e3b2a;
+
+  /* Brass carries every accent job, so it is used scarcely. */
+  --rule: color-mix(in srgb, var(--cream) 12%, transparent);
+  --rule-brass: color-mix(in srgb, var(--brass) 55%, transparent);
+
+  --display: 'Mogilte', 'Cormorant Garamond', serif;
+  --subhead: 'Cormorant Garamond', Georgia, serif;
+  --body: 'Jost', system-ui, sans-serif;
+  --data: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 12 / 14 / 16 / 20 / 28 / 44 / 72 */
+  --t-12: 0.75rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-20: 1.25rem;
+  --t-28: 1.75rem;
+  --t-44: 2.75rem;
+  --t-72: 4.5rem;
+
+  /* 4 / 8 / 16 / 24 / 40 / 64 / 96 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 40px;
+  --s-6: 64px;
+  --s-7: 96px;
+
+  --radius: 2px;
+  --gutter: 16px;
+  --measure: 1180px;
+}
+
+/* Mogilte has exactly one weight. Never let the browser fake a bold by
+ * smearing the outlines. */
+* {
+  font-synthesis: none;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: var(--t-16);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Jost 300 only above 16px. Light type loses contrast fast, and this product
+ * asks people to read odds and wallet addresses before spending money. */
+.light {
+  font-weight: 300;
+  font-size: var(--t-20);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.subhead {
+  font-family: var(--subhead);
+  font-weight: 400;
+  font-size: var(--t-28);
+  line-height: 1.2;
+}
+
+.subhead em,
+.title-italic {
+  font-style: italic;
+}
+
+/* Every lot number, hash, seed, probability, price and share count. The
+ * mono/proportional split is how the interface signals which values a visitor
+ * can independently verify. */
+.mono {
+  font-family: var(--data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: var(--t-12);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--brass-lit);
+}
+
+.dim {
+  color: color-mix(in srgb, var(--cream) 58%, transparent);
+}
+
+.lot {
+  color: var(--lot);
+}
+
+.brass {
+  color: var(--brass-lit);
+}
+
+a {
+  color: var(--cream);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-brass);
+  padding-bottom: 1px;
+  transition: border-color 120ms ease;
+}
+
+a:hover {
+  border-bottom-color: var(--brass-lit);
+}
+
+a.bare {
+  border-bottom: none;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--brass-lit);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+hr,
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--s-5) 0;
+}
+
+.rule-brass {
+  border-top-color: var(--rule-brass);
+}
+
+/* ------------------------------------------------------------------ layout */
+
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.narrow {
+  max-width: 740px;
+}
+
+.row {
+  display: flex;
+  gap: var(--s-4);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.between {
+  display: flex;
+  gap: var(--s-3);
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.grid {
+  display: grid;
+  gap: var(--s-4);
+}
+
+section {
+  padding: var(--s-6) 0;
+}
+
+/* -------------------------------------------------------------- components */
+
+.case {
+  background: var(--ink-case);
+  border: 1px solid var(--rule-brass);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+}
+
+.panel {
+  background: var(--ink-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+}
+
+.panel-alarm {
+  border-color: var(--lot);
+}
+
+button,
+.btn {
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: var(--t-14);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: transparent;
+  border: 1px solid var(--brass);
+  border-radius: var(--radius);
+  padding: 12px var(--s-4);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+button:hover:not(:disabled),
+.btn:hover {
+  border-color: var(--brass-lit);
+  background: color-mix(in srgb, var(--brass) 10%, transparent);
+}
+
+button:disabled {
+  color: color-mix(in srgb, var(--cream) 35%, transparent);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--brass-lit);
+  border-color: var(--brass-lit);
+}
+
+button.quiet {
+  border-color: transparent;
+  border-bottom: 1px solid var(--rule-brass);
+  border-radius: 0;
+  padding: 4px 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--t-16);
+}
+
+input,
+select,
+textarea {
+  font-family: var(--data);
+  font-size: var(--t-14);
+  color: var(--cream);
+  background: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px var(--s-3);
+  width: 100%;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--brass);
+}
+
+label {
+  display: block;
+  font-size: var(--t-12);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cream) 62%, transparent);
+  margin-bottom: var(--s-1);
+}
+
+/* Plain tables with hairline rules. No zebra striping, no card wrapper. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-14);
+}
+
+th {
+  text-align: left;
+  font-weight: 500;
+  font-size: var(--t-12);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cream) 62%, transparent);
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--rule-brass);
+  white-space: nowrap;
+}
+
+td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+td.num,
+th.num {
+  text-align: right;
+  padding-right: 0;
+  font-family: var(--data);
+  font-variant-numeric: tabular-nums;
+}
+
+tr.tier-crown td {
+  color: var(--brass-lit);
+}
+
+tr.tier-rarity td {
+  color: var(--cream);
+}
+
+/* ------------------------------------------------------------ wall label */
+
+.wall-label {
+  max-width: 280px;
+  border-top: 1px solid var(--rule-brass);
+  padding-top: var(--s-2);
+  position: relative;
+}
+
+.wall-label .artist {
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: var(--t-12);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.wall-label .title {
+  font-family: var(--subhead);
+  font-style: italic;
+  font-size: var(--t-20);
+  line-height: 1.25;
+}
+
+.wall-label .meta {
+  font-size: var(--t-12);
+  color: color-mix(in srgb, var(--cream) 58%, transparent);
+}
+
+.wall-label .lot-no {
+  position: absolute;
+  top: var(--s-2);
+  right: 0;
+  font-family: var(--data);
+  font-size: var(--t-12);
+  color: var(--lot);
+}
+
+/* --------------------------------------------------------- gallery hang */
+
+/*
+ * A real gallery hang, not a card grid: images vary in height and hang from a
+ * shared horizontal centre line.
+ */
+.hang {
+  display: flex;
+  gap: var(--s-5);
+  align-items: center;
+  overflow-x: auto;
+  padding: var(--s-5) 0;
+  scrollbar-width: thin;
+}
+
+.hang > figure {
+  margin: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.hang img {
+  display: block;
+  max-height: 320px;
+  width: auto;
+  border: none;
+}
+
+@media (max-width: 720px) {
+  .hang {
+    flex-direction: column;
+    align-items: flex-start;
+    overflow-x: visible;
+  }
+
+  .hang img {
+    max-height: none;
+    max-width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------- the fracture */
+
+.vitrine {
+  position: relative;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  overflow: hidden;
+}
+
+.facet {
+  transition:
+    opacity 320ms ease,
+    transform 320ms ease,
+    filter 320ms ease;
+}
+
+.facet-dim {
+  opacity: 0.25;
+}
+
+/* The single exception to "no shadows". */
+.facet-lit {
+  opacity: 1;
+  transform: translateY(-4px);
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.55));
+}
+
+.fracture-line {
+  stroke: var(--brass-lit);
+  stroke-width: 1;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The restraint is the effect: nothing bounces, nothing scales past 1.0, no
+ * confetti, no particles. And if the visitor asked for less motion, the whole
+ * sequence collapses to a crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+
+  .facet-lit {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ bits */
+
+.counter {
+  font-family: var(--data);
+  font-size: var(--t-44);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.seal {
+  font-family: var(--data);
+  font-size: var(--t-12);
+  word-break: break-all;
+  color: color-mix(in srgb, var(--cream) 70%, transparent);
+}
+
+.chip {
+  display: inline-block;
+  font-family: var(--data);
+  font-size: var(--t-12);
+  letter-spacing: 0.04em;
+  border: 1px solid var(--rule-brass);
+  border-radius: var(--radius);
+  padding: 2px var(--s-2);
+}
+
+.chip-crown {
+  border-color: var(--brass-lit);
+  color: var(--brass-lit);
+}
+
+.chip-lot {
+  border-color: var(--lot);
+  color: var(--lot);
+}
+
+.risk {
+  font-size: var(--t-12);
+  color: color-mix(in srgb, var(--cream) 52%, transparent);
+}
+
+.empty {
+  padding: var(--s-6) 0;
+  color: color-mix(in srgb, var(--cream) 62%, transparent);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --t-72: 2.75rem;
+    --t-44: 2rem;
+    --t-28: 1.4rem;
+  }
+
+  section {
+    padding: var(--s-5) 0;
+  }
+}
